@@ -93,8 +93,12 @@ SCHEMA = {
                     "body": {"type": "string"},
                     "takeaway": {"type": "string"},
                     "keywords": {"type": "array", "items": {"type": "string"}},
+                    "wiki_title": {"type": "string"},
+                    "wiki_title_en": {"type": "string"},
+                    "image_query": {"type": "string"},
                 },
-                "required": ["cat", "title", "subtitle", "body", "takeaway", "keywords"],
+                "required": ["cat", "title", "subtitle", "body", "takeaway", "keywords",
+                             "wiki_title", "wiki_title_en", "image_query"],
                 "additionalProperties": False,
             },
         },
@@ -110,6 +114,9 @@ SYSTEM = """你是「每日常識」的編輯，為一位好奇的台灣上班�
 - 內容必須正確、有根據。不確定或有爭議的說法要寫「一說」或「據傳」，絕不捏造數字、人名、年代或出處。
 - title 要短而吸引人（30 字內）；takeaway 是一句話的重點，讓人看完記得住（40 字內）。
 - keywords 給 2–4 個關鍵詞，方便日後搜尋。
+- wiki_title：這則主角在中文維基百科的確切條目名稱（例如「馬丘比丘」「老子」「忒修斯之船」「機會成本」「冬至」）；國旗填國家條目名。沒有合適條目就填空字串。
+- wiki_title_en：同一主角的英文維基百科條目名稱（例如 "Machu Picchu"），沒有就填空字串。
+- image_query：主角條目沒有圖時的備用配圖，填一個「有代表圖片」的英文維基百科條目名稱，要和內容直接相關、能拍到或畫出來的東西（例如 "Water immersion wrinkling"、"Onion"、"Theseus"）。
 - 不要重複「已寫過的題目」中的主題，也避免換句話說的同一主題。"""
 
 
@@ -207,6 +214,11 @@ def main() -> None:
     highlight = result["highlight"] if result["highlight"] in order else items[0]["cat"]
 
     doc = {"date": today, "solar_term": meta["solar_term"], "highlight": highlight, "items": items}
+    try:
+        from enrich import enrich_doc
+        enrich_doc(doc)
+    except Exception as e:  # noqa: BLE001  配圖失敗不影響當天內容
+        print(f"enrich failed: {e}", file=sys.stderr)
     DATA.mkdir(exist_ok=True)
     (DATA / f"{today}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), "utf-8")
 

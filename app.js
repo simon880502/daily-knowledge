@@ -53,16 +53,19 @@
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
     var kws = (it.keywords || []).map(function (k) { return '<a class="kw" href="#/archive?q=' + encodeURIComponent(k) + '">#' + esc(k) + '</a>'; }).join('');
+    var pic = it.image ? '<figure class="pic"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" onerror="this.parentNode.remove()">' +
+      (it.image_credit ? '<figcaption><a href="' + esc(it.image_credit) + '" target="_blank" rel="noopener">圖片：Wikimedia Commons</a></figcaption>' : '') + '</figure>' : '';
+    var wiki = it.wiki ? '<a class="wiki" href="' + esc(it.wiki) + '" target="_blank" rel="noopener">維基百科 ↗</a>' : '';
     return '<article class="card c-' + esc(it.cat) + '" id="' + esc(it.cat) + '">' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
       '<span class="sub">' + esc(it.sub) + '</span>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
-      flag +
+      flag + pic +
       '<h2>' + esc(it.title) + '</h2>' +
       (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
       '<div class="body">' + body + '</div>' +
       '<p class="take">' + esc(it.takeaway) + '</p>' +
-      '<div class="kws">' + kws + '</div></article>';
+      '<div class="kws">' + kws + wiki + '</div></article>';
   }
 
   function dayView(date, idx) {

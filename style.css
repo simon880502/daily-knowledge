@@ -51,3 +51,8 @@ main{max-width:720px;margin:0 auto;padding:0 16px 40px}
 .favdate{margin:24px 4px -8px;font-size:14px;color:var(--mute)}
 .empty{text-align:center;color:var(--mute);padding:60px 0}
 .foot{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 40px}
+.pic{margin:14px -22px 4px;background:var(--line)}
+.pic img{display:block;width:100%;max-height:420px;object-fit:cover}
+.pic figcaption{padding:4px 22px 0;font-size:11px;text-align:right;background:var(--card)}
+.pic figcaption a{color:var(--mute);text-decoration:none}
+.wiki{margin-left:auto;font-size:13px;color:var(--accent);text-decoration:none;font-weight:600}

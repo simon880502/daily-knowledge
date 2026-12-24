@@ -23,7 +23,11 @@
     "霍尼亞拉",
     "皮欽語"
    ],
-   "code": "sb"
+   "code": "sb",
+   "wiki_title": "索羅門群島",
+   "wiki_title_en": "Solomon Islands",
+   "image_query": "Solomon Islands",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%89%80%E7%BD%97%E9%97%A8%E7%BE%A4%E5%B2%9B"
   },
   {
    "cat": "quote",
@@ -39,7 +43,13 @@
     "道德經",
     "千里之行",
     "行動"
-   ]
+   ],
+   "wiki_title": "老子",
+   "wiki_title_en": "Laozi",
+   "image_query": "Laozi",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E8%80%81%E5%AD%90",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Zhang_Lu-Laozi_Riding_an_Ox.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Zhang_Lu-Laozi_Riding_an_Ox.jpg"
   },
   {
    "cat": "nature",
@@ -55,7 +65,13 @@
     "自轉",
     "公轉",
     "逆行自轉"
-   ]
+   ],
+   "wiki_title": "金星",
+   "wiki_title_en": "Venus",
+   "image_query": "Venus planet",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E9%87%91%E6%98%9F",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Venus_from_Mariner_10.jpg/960px-Venus_from_Mariner_10.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Venus_from_Mariner_10.jpg"
   },
   {
    "cat": "world",
@@ -71,7 +87,13 @@
     "印加帝國",
     "世界遺產",
     "秘魯"
-   ]
+   ],
+   "wiki_title": "馬丘比丘",
+   "wiki_title_en": "Machu Picchu",
+   "image_query": "Machu Picchu",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E9%A9%AC%E4%B8%98%E6%AF%94%E4%B8%98",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg/960px-80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg"
   },
   {
    "cat": "language",
@@ -87,7 +109,13 @@
     "後漢書",
     "吳漢",
     "成語誤用"
-   ]
+   ],
+   "wiki_title": "吳漢",
+   "wiki_title_en": "Wu Han (Han dynasty)",
+   "image_query": "Book of the Later Han",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%90%B4%E6%B1%89",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/f/f7/%E7%84%A1%E7%B5%82%E5%A5%AA%E8%BB%8D.jpg",
+   "image_credit": "https://en.wikipedia.org/wiki/File:%E7%84%A1%E7%B5%82%E5%A5%AA%E8%BB%8D.jpg"
   },
   {
    "cat": "mind",
@@ -103,7 +131,13 @@
     "同一性",
     "普魯塔克",
     "哲學"
-   ]
+   ],
+   "wiki_title": "忒修斯之船",
+   "wiki_title_en": "Ship of Theseus",
+   "image_query": "Ship of Theseus",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%BF%92%E4%BF%AE%E6%96%AF%E4%B9%8B%E8%88%B9",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg/960px-Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg",
+   "image_credit": "https://en.wikipedia.org/wiki/File:Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg"
   },
   {
    "cat": "science",
@@ -119,7 +153,13 @@
     "自主神經",
     "血管收縮",
     "皮膚"
-   ]
+   ],
+   "wiki_title": "皺紋",
+   "wiki_title_en": "Wrinkle",
+   "image_query": "wrinkled fingers",
+   "wiki": "https://en.wikipedia.org/wiki/Wrinkle",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Wrinkly_fingers.jpg/960px-Wrinkly_fingers.jpg",
+   "image_credit": "https://commons.wikimedia.org/wiki/File:Wrinkly_fingers.jpg"
   },
   {
    "cat": "food",
@@ -135,7 +175,13 @@
     "催淚",
     "硫化合物",
     "料理小技巧"
-   ]
+   ],
+   "wiki_title": "洋蔥",
+   "wiki_title_en": "Onion",
+   "image_query": "onion cutting",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%B4%8B%E8%94%A5",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Onions_in_Peng_Chau.jpg/960px-Onions_in_Peng_Chau.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Onions_in_Peng_Chau.jpg"
   },
   {
    "cat": "taiwan",
@@ -151,7 +197,13 @@
     "萬華",
     "淡水河",
     "地名由來"
-   ]
+   ],
+   "wiki_title": "艋舺",
+   "wiki_title_en": "Bangka, Taipei",
+   "image_query": "Bangka Lungshan Temple",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E8%89%8B%E8%88%BA",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/79/1901%E5%B9%B4%E6%94%B9%E6%AD%A3%E8%87%BA%E7%81%A3%E5%AF%A6%E6%B8%AC%E6%96%B0%E5%9C%B0%E5%9C%96_%28%E7%AF%80%E9%8C%84%E8%87%BA%E5%8C%97%E5%B8%82%E8%A1%97%E7%95%A5%E5%9C%96%29.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:1901%E5%B9%B4%E6%94%B9%E6%AD%A3%E8%87%BA%E7%81%A3%E5%AF%A6%E6%B8%AC%E6%96%B0%E5%9C%B0%E5%9C%96_%28%E7%AF%80%E9%8C%84%E8%87%BA%E5%8C%97%E5%B8%82%E8%A1%97%E7%95%A5%E5%9C%96%29.jpg"
   },
   {
    "cat": "finance",
@@ -167,7 +219,13 @@
     "取捨",
     "經濟學",
     "決策"
-   ]
+   ],
+   "wiki_title": "機會成本",
+   "wiki_title_en": "Opportunity cost",
+   "image_query": "crossroads choice",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9C%BA%E4%BC%9A%E6%88%90%E6%9C%AC",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Hercules_at_the_Crossroad_MET_DP806017.jpg/960px-Hercules_at_the_Crossroad_MET_DP806017.jpg",
+   "image_credit": "https://en.wikipedia.org/wiki/File:Hercules_at_the_Crossroad_MET_DP806017.jpg"
   },
   {
    "cat": "term",
@@ -183,7 +241,11 @@
     "六十甲子",
     "天干地支",
     "丙午年"
-   ]
+   ],
+   "wiki_title": "冬至",
+   "wiki_title_en": "Winter solstice",
+   "image_query": "",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%86%AC%E8%87%B3"
   }
  ]
 }
