@@ -1,0 +1,224 @@
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var FAV_KEY = 'dk-fav';
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  var indexCache = null;
+  var dayCache = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+  function loadIndex() {
+    if (indexCache) return Promise.resolve(indexCache);
+    return getJSON('data/index.json').then(function (j) { indexCache = j.days || []; return indexCache; })
+      .catch(function () { indexCache = []; return indexCache; });
+  }
+  function loadDay(date) {
+    if (dayCache[date]) return Promise.resolve(dayCache[date]);
+    return getJSON('data/' + date + '.json').then(function (j) { dayCache[date] = j; return j; });
+  }
+  function favs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
+  }
+  function toggleFav(id) {
+    var f = favs(), i = f.indexOf(id);
+    if (i < 0) f.unshift(id); else f.splice(i, 1);
+    localStorage.setItem(FAV_KEY, JSON.stringify(f));
+    return i < 0;
+  }
+  function fmtDate(d) {
+    var t = new Date(d + 'T00:00:00');
+    return (t.getMonth() + 1) + ' 月 ' + t.getDate() + ' 日・星期' + WEEK[t.getDay()];
+  }
+  function setNav(name) {
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('data-nav') === name);
+    });
+  }
+
+  function card(it, date) {
+    var id = date + '|' + it.cat;
+    var on = favs().indexOf(id) >= 0;
+    var flag = it.code ? '<img class="flag" src="https://flagcdn.com/w320/' + esc(it.code) + '.png" alt="' + esc(it.subtitle) + ' 國旗" loading="lazy">' : '';
+    var body = String(it.body || '').split(/\n\s*\n/).map(function (p) {
+      return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+    var kws = (it.keywords || []).map(function (k) { return '<a class="kw" href="#/archive?q=' + encodeURIComponent(k) + '">#' + esc(k) + '</a>'; }).join('');
+    return '<article class="card c-' + esc(it.cat) + '" id="' + esc(it.cat) + '">' +
+      '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
+      '<span class="sub">' + esc(it.sub) + '</span>' +
+      '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
+      flag +
+      '<h2>' + esc(it.title) + '</h2>' +
+      (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
+      '<div class="body">' + body + '</div>' +
+      '<p class="take">' + esc(it.takeaway) + '</p>' +
+      '<div class="kws">' + kws + '</div></article>';
+  }
+
+  function dayView(date, idx) {
+    return loadDay(date).then(function (d) {
+      var pos = idx.findIndex(function (x) { return x.date === date; });
+      var newer = pos > 0 ? idx[pos - 1].date : null;
+      var older = pos >= 0 && pos < idx.length - 1 ? idx[pos + 1].date : null;
+      var st = d.solar_term;
+      var toc = d.items.map(function (it) {
+        return '<a href="#/day/' + date + '" data-jump="' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>';
+      }).join('');
+      app.innerHTML =
+        '<section class="hero"><p class="date">' + esc(d.date) + '</p><h1>' + fmtDate(d.date) + '</h1>' +
+        (st ? '<p class="term">節氣：<b>' + esc(st.name) + '</b>　下一個 ' + esc(st.next) + '（' + esc(st.next_date.slice(5).replace('-', '/')) + '）</p>' : '') +
+        '<div class="pager">' + (older ? '<a href="#/day/' + older + '">‹ 前一天</a>' : '<span></span>') +
+        (newer ? '<a href="#/day/' + newer + '">後一天 ›</a>' : '<span></span>') + '</div></section>' +
+        '<nav class="toc">' + toc + '</nav>' +
+        d.items.map(function (it) { return card(it, date); }).join('');
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function todayView() {
+    setNav('today');
+    return loadIndex().then(function (idx) {
+      if (!idx.length) { app.innerHTML = '<p class="empty">還沒有內容，明天早上 6 點見。</p>'; return; }
+      return dayView(idx[0].date, idx);
+    });
+  }
+
+  function archiveView(q, cat) {
+    setNav('archive');
+    return loadIndex().then(function (idx) {
+      var cats = [];
+      idx.forEach(function (d) { d.items.forEach(function (it) { if (cats.indexOf(it.cat) < 0) cats.push(it.cat); }); });
+      var names = catNames();
+      var ql = (q || '').toLowerCase();
+      var months = {};
+      var count = 0;
+      idx.forEach(function (d) {
+        var items = d.items.filter(function (it) {
+          if (cat && it.cat !== cat) return false;
+          if (!ql) return true;
+          return (it.title + ' ' + (it.keywords || []).join(' ')).toLowerCase().indexOf(ql) >= 0;
+        });
+        if (!items.length) return;
+        count += items.length;
+        var m = d.date.slice(0, 7);
+        (months[m] = months[m] || []).push({ d: d, items: items });
+      });
+      var chips = '<a class="chip' + (!cat ? ' on' : '') + '" href="#/archive' + (q ? '?q=' + encodeURIComponent(q) : '') + '">全部</a>' +
+        cats.map(function (c) {
+          return '<a class="chip' + (cat === c ? ' on' : '') + '" href="#/cat/' + c + '">' + esc(names[c] || c) + '</a>';
+        }).join('');
+      var html = '<section class="hero small"><h1>' + (cat ? esc(names[cat] || cat) : '回顧') + '</h1>' +
+        '<p class="term">共 ' + idx.length + ' 天・' + count + ' 則</p>' +
+        '<input id="q" type="search" placeholder="搜尋標題或關鍵詞" value="' + esc(q || '') + '"></section>' +
+        '<div class="chips">' + chips + '</div>';
+      Object.keys(months).forEach(function (m) {
+        html += '<h3 class="month">' + m.replace('-', ' 年 ') + ' 月</h3><ul class="list">';
+        months[m].forEach(function (row) {
+          html += '<li><a class="day" href="#/day/' + row.d.date + '">' + row.d.date.slice(5).replace('-', '/') + '</a><div>' +
+            row.items.map(function (it) {
+              return '<a class="ln" href="#/day/' + row.d.date + '" data-jump="' + esc(it.cat) + '"><span>' + esc(names[it.cat] || it.cat) + '</span>' + esc(it.title) + '</a>';
+            }).join('') + '</div></li>';
+        });
+        html += '</ul>';
+      });
+      if (!count) html += '<p class="empty">找不到符合的內容。</p>';
+      app.innerHTML = html;
+      var input = document.getElementById('q');
+      input.addEventListener('change', function () {
+        location.hash = (cat ? '#/cat/' + cat : '#/archive') + (input.value ? '?q=' + encodeURIComponent(input.value) : '');
+      });
+    });
+  }
+
+  var CAT_NAMES = null;
+  function catNames() { return CAT_NAMES || {}; }
+
+  function favView() {
+    setNav('fav');
+    var f = favs();
+    if (!f.length) { app.innerHTML = '<section class="hero small"><h1>收藏</h1></section><p class="empty">點卡片右上角的 ☆ 就能收藏。</p>'; return Promise.resolve(); }
+    var dates = [];
+    f.forEach(function (id) { var d = id.split('|')[0]; if (dates.indexOf(d) < 0) dates.push(d); });
+    return Promise.all(dates.map(function (d) { return loadDay(d).catch(function () { return null; }); })).then(function (docs) {
+      var map = {};
+      docs.forEach(function (doc) { if (doc) map[doc.date] = doc; });
+      app.innerHTML = '<section class="hero small"><h1>收藏</h1><p class="term">' + f.length + ' 則</p></section>' +
+        f.map(function (id) {
+          var p = id.split('|'), doc = map[p[0]];
+          var it = doc && doc.items.find(function (x) { return x.cat === p[1]; });
+          return it ? '<p class="favdate"><a href="#/day/' + p[0] + '">' + p[0] + '</a></p>' + card(it, p[0]) : '';
+        }).join('');
+    });
+  }
+
+  function route() {
+    var h = location.hash.replace(/^#/, '') || '/';
+    var qs = '';
+    var qi = h.indexOf('?');
+    if (qi >= 0) { qs = h.slice(qi + 1); h = h.slice(0, qi); }
+    var q = new URLSearchParams(qs).get('q') || '';
+    var m;
+    var p;
+    if ((m = h.match(/^\/day\/(\d{4}-\d{2}-\d{2})$/))) {
+      setNav('');
+      p = loadIndex().then(function (idx) { return dayView(m[1], idx); });
+    } else if ((m = h.match(/^\/cat\/(\w+)$/))) p = archiveView(q, m[1]);
+    else if (h === '/archive') p = archiveView(q, '');
+    else if (h === '/fav') p = favView();
+    else p = todayView();
+    p.catch(function () { app.innerHTML = '<p class="empty">找不到這天的內容。</p>'; });
+  }
+
+  app.addEventListener('click', function (e) {
+    var star = e.target.closest('[data-fav]');
+    if (star) {
+      var on = toggleFav(star.getAttribute('data-fav'));
+      star.classList.toggle('on', on);
+      star.textContent = on ? '★' : '☆';
+      return;
+    }
+    var jump = e.target.closest('[data-jump]');
+    if (jump) {
+      var target = jump.getAttribute('data-jump');
+      var href = jump.getAttribute('href');
+      var here = location.hash || '#/';
+      var latest = indexCache && indexCache[0] && '#/day/' + indexCache[0].date;
+      if (here === href || (here === '#/' && href === latest)) {
+        e.preventDefault();
+        var el = document.getElementById(target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        sessionStorage.setItem('dk-jump', target);
+      }
+    }
+  });
+
+  var origDayView = dayView;
+  dayView = function (date, idx) {
+    return origDayView(date, idx).then(function () {
+      var t = sessionStorage.getItem('dk-jump');
+      if (t) {
+        sessionStorage.removeItem('dk-jump');
+        var el = document.getElementById(t);
+        if (el) el.scrollIntoView();
+      }
+    });
+  };
+
+  getJSON('categories.json').then(function (j) { CAT_NAMES = j; }).catch(function () { CAT_NAMES = {}; }).then(function () {
+    window.addEventListener('hashchange', route);
+    route();
+  });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();

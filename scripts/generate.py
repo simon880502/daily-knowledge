@@ -1,0 +1,225 @@
+"""每日常識生成：每天產生一份 data/YYYY-MM-DD.json，並更新 data/index.json。
+
+環境變數：
+  ANTHROPIC_API_KEY  必填
+  KNOW_DATE          選填，指定日期 YYYY-MM-DD（預設為台北時間今天）
+  KNOW_DRY_RUN=1     選填，不呼叫 API，只印出 prompt
+"""
+import datetime as dt
+import json
+import math
+import os
+import random
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).parent))
+from categories import CATEGORIES  # noqa: E402
+from countries import COUNTRIES  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+INDEX = DATA / "index.json"
+MODEL = "claude-sonnet-5-5"
+TPE = ZoneInfo("Asia/Taipei")
+EPOCH = dt.date(2026, 1, 1)
+HISTORY_PER_CAT = 150
+
+TERMS = ["春分", "清明", "穀雨", "立夏", "小滿", "芒種", "夏至", "小暑", "大暑", "立秋", "處暑", "白露",
+         "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "驚蟄"]
+
+
+# ---------- 節氣（太陽視黃經，Meeus 低精度公式，誤差遠小於一天） ----------
+def sun_longitude(t_utc: dt.datetime) -> float:
+    jd = t_utc.timestamp() / 86400 + 2440587.5
+    T = (jd - 2451545.0) / 36525
+    L0 = 280.46646 + 36000.76983 * T
+    M = math.radians(357.52911 + 35999.05029 * T)
+    C = ((1.914602 - 0.004817 * T) * math.sin(M) + (0.019993 - 0.000101 * T) * math.sin(2 * M)
+         + 0.000289 * math.sin(3 * M))
+    omega = math.radians(125.04 - 1934.136 * T)
+    return (L0 + C - 0.00569 - 0.00478 * math.sin(omega)) % 360
+
+
+def term_index(day: dt.date) -> int:
+    end_of_day = dt.datetime.combine(day + dt.timedelta(days=1), dt.time(), TPE).astimezone(dt.timezone.utc)
+    return int(sun_longitude(end_of_day) // 15)
+
+
+def solar_term(day: dt.date) -> dict:
+    idx = term_index(day)
+    start = day
+    while term_index(start - dt.timedelta(days=1)) == idx:
+        start -= dt.timedelta(days=1)
+    nxt = day + dt.timedelta(days=1)
+    while term_index(nxt) == idx:
+        nxt += dt.timedelta(days=1)
+    return {"name": TERMS[idx], "start": start.isoformat(), "next": TERMS[(idx + 1) % 24], "next_date": nxt.isoformat()}
+
+
+# ---------- 歷史紀錄 ----------
+def load_index() -> list:
+    if INDEX.exists():
+        return json.loads(INDEX.read_text("utf-8"))["days"]
+    return []
+
+
+def pick_country(days: list, today: str) -> tuple:
+    order = list(COUNTRIES)
+    random.Random(20261224).shuffle(order)
+    used = [it.get("code") for d in days if d["date"] != today for it in d["items"] if it["cat"] == "flag"]
+    cycle = len(used) // len(order)
+    recent = set(used[cycle * len(order):])
+    for code, name in order:
+        if code not in recent:
+            return code, name
+    return order[0]
+
+
+# ---------- Prompt ----------
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "highlight": {"type": "string", "description": "今天最有趣、最適合推播的一則的 cat id"},
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "cat": {"type": "string"},
+                    "title": {"type": "string"},
+                    "subtitle": {"type": "string"},
+                    "body": {"type": "string"},
+                    "takeaway": {"type": "string"},
+                    "keywords": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["cat", "title", "subtitle", "body", "takeaway", "keywords"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["highlight", "items"],
+    "additionalProperties": False,
+}
+
+SYSTEM = """你是「每日常識」的編輯，為一位好奇的台灣上班族每天寫一份補充常識。
+寫作規則：
+- 一律用台灣繁體中文與台灣慣用語（例如「影片」不是「視頻」、「品質」不是「質量」）。
+- 每則 body 約 200–320 字，分 2–3 段，用 \\n\\n 分段；口吻親切、像朋友分享，不要說教或堆砌形容詞。
+- 內容必須正確、有根據。不確定或有爭議的說法要寫「一說」或「據傳」，絕不捏造數字、人名、年代或出處。
+- title 要短而吸引人（30 字內）；takeaway 是一句話的重點，讓人看完記得住（40 字內）。
+- keywords 給 2–4 個關鍵詞，方便日後搜尋。
+- 不要重複「已寫過的題目」中的主題，也避免換句話說的同一主題。"""
+
+
+def build_prompt(day: dt.date, days: list) -> tuple:
+    n = (day - EPOCH).days
+    today = day.isoformat()
+    term = solar_term(day)
+    code, cname = pick_country(days, today)
+    past = {c["id"]: [] for c in CATEGORIES}
+    for d in days:
+        if d["date"] == today:
+            continue
+        for it in d["items"]:
+            if it["cat"] in past and len(past[it["cat"]]) < HISTORY_PER_CAT:
+                past[it["cat"]].append(it["title"])
+
+    lines = [f"今天是 {today}（{['一','二','三','四','五','六','日'][day.weekday()]}）。請依下列 {len(CATEGORIES)} 個分類各寫一則，items 依此順序輸出，cat 填分類 id。", ""]
+    subs = {}
+    for c in CATEGORIES:
+        sub = c["subs"][n % len(c["subs"])]
+        subs[c["id"]] = sub
+        extra = ""
+        if c["id"] == "flag":
+            extra = f"\n  今天的國家：{cname}（ISO 代碼 {code}）"
+        if c["id"] == "term":
+            extra = f"\n  目前節氣：{term['name']}（{term['start']} 起，下一個是 {term['next_date']} 的{term['next']}）"
+        hist = "、".join(past[c["id"]]) or "（無）"
+        lines.append(f"■ cat={c['id']}｜{c['name']}｜今日子主題：{sub}\n  寫法：{c['guide']}{extra}\n  已寫過的題目：{hist}\n")
+    meta = {"country": {"code": code, "name": cname}, "solar_term": term, "subs": subs}
+    return "\n".join(lines), meta
+
+
+# ---------- 呼叫 Claude ----------
+def call_claude(prompt: str) -> dict:
+    import anthropic
+
+    client = anthropic.Anthropic()
+    with client.beta.messages.stream(
+        model=MODEL,
+        max_tokens=32000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        system=SYSTEM,
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
+        messages=[{"role": "user", "content": prompt}],
+    ) as stream:
+        msg = stream.get_final_message()
+    print(f"stop_reason={msg.stop_reason} model={msg.model} usage in={msg.usage.input_tokens} out={msg.usage.output_tokens}")
+    if msg.stop_reason == "refusal":
+        raise RuntimeError(f"refusal: {msg.stop_details}")
+    if msg.stop_reason == "max_tokens":
+        raise RuntimeError("hit max_tokens")
+    text = next(b.text for b in msg.content if b.type == "text")
+    return json.loads(text)
+
+
+def validate(result: dict) -> None:
+    want = [c["id"] for c in CATEGORIES]
+    got = [it["cat"] for it in result["items"]]
+    if sorted(got) != sorted(want):
+        raise ValueError(f"categories mismatch: {got}")
+    for it in result["items"]:
+        if len(it["title"].strip()) < 2 or len(it["body"].strip()) < 80:
+            raise ValueError(f"item too short: {it['cat']}")
+
+
+def main() -> None:
+    day = dt.date.fromisoformat(os.environ["KNOW_DATE"]) if os.environ.get("KNOW_DATE") else dt.datetime.now(TPE).date()
+    today = day.isoformat()
+    days = load_index()
+    prompt, meta = build_prompt(day, days)
+    if os.environ.get("KNOW_DRY_RUN"):
+        print(prompt)
+        return
+
+    for attempt in (1, 2):
+        try:
+            result = call_claude(prompt)
+            validate(result)
+            break
+        except Exception as e:  # noqa: BLE001
+            print(f"attempt {attempt} failed: {e}", file=sys.stderr)
+            if attempt == 2:
+                raise
+
+    cat_meta = {c["id"]: c for c in CATEGORIES}
+    order = {c["id"]: i for i, c in enumerate(CATEGORIES)}
+    items = []
+    for it in sorted(result["items"], key=lambda x: order[x["cat"]]):
+        c = cat_meta[it["cat"]]
+        it = {"cat": c["id"], "cat_name": c["name"], "emoji": c["emoji"], "sub": meta["subs"][c["id"]], **it}
+        if c["id"] == "flag":
+            it["code"] = meta["country"]["code"]
+        items.append(it)
+    highlight = result["highlight"] if result["highlight"] in order else items[0]["cat"]
+
+    doc = {"date": today, "solar_term": meta["solar_term"], "highlight": highlight, "items": items}
+    DATA.mkdir(exist_ok=True)
+    (DATA / f"{today}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), "utf-8")
+
+    entry = {"date": today, "highlight": highlight,
+             "items": [{k: it[k] for k in ("cat", "title", "keywords") if k in it} | ({"code": it["code"]} if "code" in it else {})
+                       for it in items]}
+    days = [d for d in days if d["date"] != today] + [entry]
+    days.sort(key=lambda d: d["date"], reverse=True)
+    INDEX.write_text(json.dumps({"days": days}, ensure_ascii=False, indent=1), "utf-8")
+    (ROOT / "categories.json").write_text(
+        json.dumps({c["id"]: f"{c['emoji']} {c['name']}" for c in CATEGORIES}, ensure_ascii=False), "utf-8")
+    print(f"wrote {today}: {len(items)} items, highlight={highlight}")
+
+
+if __name__ == "__main__":
+    main()
