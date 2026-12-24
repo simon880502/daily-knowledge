@@ -1,5 +1,5 @@
-const CACHE = 'dk-v4';
-const ASSETS = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'categories.json', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'dk-v5';
+const ASSETS = ['./', 'index.html', 'style.css?v=5', 'app.js?v=5', 'categories.json', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });
 // 網路優先，離線時用快取（含已讀過的每日資料）

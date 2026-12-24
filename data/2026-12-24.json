@@ -10,9 +10,9 @@
  "items": [
   {
    "cat": "flag",
-   "cat_name": "世界國旗",
-   "emoji": "🏳️",
-   "sub": "國旗",
+   "cat_name": "世界國家",
+   "emoji": "🗺️",
+   "sub": "國旗與文化",
    "title": "藍、綠、黃加五顆星：索羅門群島國旗",
    "subtitle": "索羅門群島 Solomon Islands",
    "body": "索羅門群島的國旗由一條黃色斜帶分成兩個三角形：左上是藍色，右下是綠色。藍色代表海洋與天空的水，綠色代表土地與森林，黃色則象徵陽光。藍色三角形裡有五顆白色星星，代表建國時的五個主要地區或島群，一般說法是中部、東部、西部、馬萊塔與瓜達爾卡納爾。\n\n這面旗在1977年啟用，早於1978年7月7日的獨立。它的設計不走常見的紅白藍路線，用色很貼近島國的自然環境，一眼就能記住。\n\n【小常識】首都霍尼亞拉位於瓜達爾卡納爾島。這個國家由近千座島嶼組成，官方語言是英語，但日常最普遍通行的是皮欽語（Pijin）。",
@@ -27,7 +27,10 @@
    "wiki_title": "索羅門群島",
    "wiki_title_en": "Solomon Islands",
    "image_query": "Solomon Islands",
-   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%89%80%E7%BD%97%E9%97%A8%E7%BE%A4%E5%B2%9B"
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%89%80%E7%BD%97%E9%97%A8%E7%BE%A4%E5%B2%9B",
+   "next_topic": "盧森堡（國旗與文化）",
+   "next_hint": "國旗和荷蘭超像？歐洲小國盧森堡的故事",
+   "next_sub": "國旗與文化"
   },
   {
    "cat": "quote",
@@ -49,7 +52,10 @@
    "image_query": "Laozi",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E8%80%81%E5%AD%90",
    "image": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Zhang_Lu-Laozi_Riding_an_Ox.jpg",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:Zhang_Lu-Laozi_Riding_an_Ox.jpg"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Zhang_Lu-Laozi_Riding_an_Ox.jpg",
+   "next_topic": "塞內卡：「我們在想像中受的苦，多於現實。」",
+   "next_hint": "兩千年前的羅馬哲學家，教你少一點焦慮",
+   "next_sub": "名言佳句"
   },
   {
    "cat": "nature",
@@ -71,7 +77,10 @@
    "image_query": "Venus planet",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%87%91%E6%98%9F",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Venus_from_Mariner_10.jpg/960px-Venus_from_Mariner_10.jpg",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:Venus_from_Mariner_10.jpg"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Venus_from_Mariner_10.jpg",
+   "next_topic": "北極熊的皮膚是黑色、毛是透明的",
+   "next_hint": "北極熊其實不是白色的？",
+   "next_sub": "動植物冷知識"
   },
   {
    "cat": "world",
@@ -93,7 +102,10 @@
    "image_query": "Machu Picchu",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%A9%AC%E4%B8%98%E6%AF%94%E4%B8%98",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg/960px-80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
+   "next_topic": "威爾斯超長地名 Llanfairpwllgwyngyll… 的由來",
+   "next_hint": "歐洲最長的地名，念完要喘口氣",
+   "next_sub": "世界冷門地名與由來"
   },
   {
    "cat": "language",
@@ -115,7 +127,10 @@
    "image_query": "Book of the Later Han",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%90%B4%E6%B1%89",
    "image": "https://upload.wikimedia.org/wikipedia/commons/f/f7/%E7%84%A1%E7%B5%82%E5%A5%AA%E8%BB%8D.jpg",
-   "image_credit": "https://en.wikipedia.org/wiki/File:%E7%84%A1%E7%B5%82%E5%A5%AA%E8%BB%8D.jpg"
+   "image_credit": "https://en.wikipedia.org/wiki/File:%E7%84%A1%E7%B5%82%E5%A5%AA%E8%BB%8D.jpg",
+   "next_topic": "日文「木漏れ日」(komorebi)",
+   "next_hint": "有個日文字，專門形容穿過樹葉的陽光",
+   "next_sub": "外語單字／無法翻譯的詞彙"
   },
   {
    "cat": "mind",
@@ -137,7 +152,10 @@
    "image_query": "Ship of Theseus",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%BF%92%E4%BF%AE%E6%96%AF%E4%B9%8B%E8%88%B9",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg/960px-Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg",
-   "image_credit": "https://en.wikipedia.org/wiki/File:Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg"
+   "image_credit": "https://en.wikipedia.org/wiki/File:Kylix_Theseus_Aison_MNA_Inv11365_n1.jpg",
+   "next_topic": "蔡格尼克效應：未完成的事比較容易記得",
+   "next_hint": "為什麼沒做完的事，特別忘不掉？",
+   "next_sub": "心理學效應／認知偏誤"
   },
   {
    "cat": "science",
@@ -159,7 +177,10 @@
    "image_query": "wrinkled fingers",
    "wiki": "https://en.wikipedia.org/wiki/Wrinkle",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Wrinkly_fingers.jpg/960px-Wrinkly_fingers.jpg",
-   "image_credit": "https://commons.wikimedia.org/wiki/File:Wrinkly_fingers.jpg"
+   "image_credit": "https://commons.wikimedia.org/wiki/File:Wrinkly_fingers.jpg",
+   "next_topic": "冰為什麼會浮在水上：水的反常膨脹",
+   "next_hint": "冰為什麼會浮起來？這件事救了湖裡的魚",
+   "next_sub": "生活小科學／物理現象"
   },
   {
    "cat": "food",
@@ -181,7 +202,10 @@
    "image_query": "onion cutting",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%B4%8B%E8%94%A5",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Onions_in_Peng_Chau.jpg/960px-Onions_in_Peng_Chau.jpg",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:Onions_in_Peng_Chau.jpg"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Onions_in_Peng_Chau.jpg",
+   "next_topic": "瑞士艾曼塔起司的孔洞從哪裡來",
+   "next_hint": "瑞士起司的洞，竟然和乾草有關",
+   "next_sub": "飲食與食材冷知識"
   },
   {
    "cat": "taiwan",
@@ -203,7 +227,10 @@
    "image_query": "Bangka Lungshan Temple",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E8%89%8B%E8%88%BA",
    "image": "https://upload.wikimedia.org/wikipedia/commons/7/79/1901%E5%B9%B4%E6%94%B9%E6%AD%A3%E8%87%BA%E7%81%A3%E5%AF%A6%E6%B8%AC%E6%96%B0%E5%9C%B0%E5%9C%96_%28%E7%AF%80%E9%8C%84%E8%87%BA%E5%8C%97%E5%B8%82%E8%A1%97%E7%95%A5%E5%9C%96%29.jpg",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:1901%E5%B9%B4%E6%94%B9%E6%AD%A3%E8%87%BA%E7%81%A3%E5%AF%A6%E6%B8%AC%E6%96%B0%E5%9C%B0%E5%9C%96_%28%E7%AF%80%E9%8C%84%E8%87%BA%E5%8C%97%E5%B8%82%E8%A1%97%E7%95%A5%E5%9C%96%29.jpg"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:1901%E5%B9%B4%E6%94%B9%E6%AD%A3%E8%87%BA%E7%81%A3%E5%AF%A6%E6%B8%AC%E6%96%B0%E5%9C%B0%E5%9C%96_%28%E7%AF%80%E9%8C%84%E8%87%BA%E5%8C%97%E5%B8%82%E8%A1%97%E7%95%A5%E5%9C%96%29.jpg",
+   "next_topic": "台灣郵筒為什麼分紅色和綠色",
+   "next_hint": "路邊的紅綠郵筒，各自負責什麼？",
+   "next_sub": "台灣在地冷知識"
   },
   {
    "cat": "finance",
@@ -225,7 +252,10 @@
    "image_query": "crossroads choice",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9C%BA%E4%BC%9A%E6%88%90%E6%9C%AC",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Hercules_at_the_Crossroad_MET_DP806017.jpg/960px-Hercules_at_the_Crossroad_MET_DP806017.jpg",
-   "image_credit": "https://en.wikipedia.org/wiki/File:Hercules_at_the_Crossroad_MET_DP806017.jpg"
+   "image_credit": "https://en.wikipedia.org/wiki/File:Hercules_at_the_Crossroad_MET_DP806017.jpg",
+   "next_topic": "72 法則：估算錢多久翻倍",
+   "next_hint": "一個簡單的數字，算出錢多久翻倍",
+   "next_sub": "基礎理財"
   },
   {
    "cat": "term",
@@ -245,7 +275,10 @@
    "wiki_title": "冬至",
    "wiki_title_en": "Winter solstice",
    "image_query": "",
-   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%86%AC%E8%87%B3"
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%86%AC%E8%87%B3",
+   "next_topic": "冬至養生習俗＋五行相生相剋",
+   "next_hint": "金木水火土，怎麼互相生剋？",
+   "next_sub": "節氣與命理知識"
   }
  ]
 }

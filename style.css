@@ -56,3 +56,6 @@ main{max-width:720px;margin:0 auto;padding:0 16px 40px}
 .pic figcaption{padding:4px 22px 0;font-size:11px;text-align:right;background:var(--card)}
 .pic figcaption a{color:var(--mute);text-decoration:none}
 .wiki{margin-left:auto;font-size:13px;color:var(--accent);text-decoration:none;font-weight:600}
+.next{display:block;margin:14px -22px -18px;padding:12px 22px;border-top:1px dashed var(--line);font-size:15px;color:var(--ink);text-decoration:none;border-radius:0 0 16px 16px}
+.next .nl{display:block;font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:2px}
+a.next:hover{background:var(--soft)}

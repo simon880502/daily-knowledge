@@ -55,6 +55,14 @@
     var kws = (it.keywords || []).map(function (k) { return '<a class="kw" href="#/archive?q=' + encodeURIComponent(k) + '">#' + esc(k) + '</a>'; }).join('');
     var pic = it.image ? '<figure class="pic"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" onerror="this.parentNode.remove()">' +
       (it.image_credit ? '<figcaption><a href="' + esc(it.image_credit) + '" target="_blank" rel="noopener">圖片：Wikimedia Commons</a></figcaption>' : '') + '</figure>' : '';
+    var nextHtml = '';
+    if (it.next_hint) {
+      var nd = new Date(date + 'T00:00:00'); nd.setDate(nd.getDate() + 1);
+      var ns = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0') + '-' + String(nd.getDate()).padStart(2, '0');
+      var has = (indexCache || []).some(function (x) { return x.date === ns; });
+      var inner = '<span class="nl">明日預告' + (it.next_sub && it.next_sub !== it.sub ? '・' + esc(it.next_sub) : '') + '</span>' + esc(it.next_hint);
+      nextHtml = has ? '<a class="next" href="#/day/' + ns + '" data-jump="' + esc(it.cat) + '">' + inner + ' ›</a>' : '<p class="next">' + inner + '</p>';
+    }
     var wiki = it.wiki ? '<a class="wiki" href="' + esc(it.wiki) + '" target="_blank" rel="noopener">維基百科 ↗</a>' : '';
     return '<article class="card c-' + esc(it.cat) + '" id="' + esc(it.cat) + '">' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
@@ -65,7 +73,7 @@
       (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
       '<div class="body">' + body + '</div>' +
       '<p class="take">' + esc(it.takeaway) + '</p>' +
-      '<div class="kws">' + kws + wiki + '</div></article>';
+      '<div class="kws">' + kws + wiki + '</div>' + nextHtml + '</article>';
   }
 
   function dayView(date, idx) {

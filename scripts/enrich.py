@@ -102,7 +102,19 @@ def wiki_search(query: str) -> dict | None:
 
 
 def enrich_item(it: dict) -> None:
-    want_image = it["cat"] not in NO_IMAGE and not it.get("code") and not it.get("image")
+    want_image = it["cat"] not in NO_IMAGE and not it.get("image")
+    if it.get("code"):  # 國家卡：國旗另外顯示，配圖改用文化／風景搜尋
+        if not it.get("wiki"):
+            page = wiki_page("zh", it.get("wiki_title", "")) or wiki_page("en", it.get("wiki_title_en", ""))
+            if page:
+                it["wiki"] = page["url"]
+        if want_image:
+            q = it.get("image_query", "")
+            found = (wiki_page("en", q) or {}) if q else {}
+            found = found if found.get("image") else (wiki_search(q) or commons_search(q))
+            if found and found.get("image"):
+                it["image"], it["image_credit"] = found["image"], found["credit"]
+        return
     if it.get("wiki") and not want_image:
         return
     zh = wiki_page("zh", it.get("wiki_title", ""))

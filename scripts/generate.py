@@ -96,9 +96,11 @@ SCHEMA = {
                     "wiki_title": {"type": "string"},
                     "wiki_title_en": {"type": "string"},
                     "image_query": {"type": "string"},
+                    "next_topic": {"type": "string"},
+                    "next_hint": {"type": "string"},
                 },
                 "required": ["cat", "title", "subtitle", "body", "takeaway", "keywords",
-                             "wiki_title", "wiki_title_en", "image_query"],
+                             "wiki_title", "wiki_title_en", "image_query", "next_topic", "next_hint"],
                 "additionalProperties": False,
             },
         },
@@ -110,21 +112,36 @@ SCHEMA = {
 SYSTEM = """你是「每日常識」的編輯，為一位好奇的台灣上班族每天寫一份補充常識。
 寫作規則：
 - 一律用台灣繁體中文與台灣慣用語（例如「影片」不是「視頻」、「品質」不是「質量」）。
-- 每則 body 約 200–320 字，分 2–3 段，用 \\n\\n 分段；口吻親切、像朋友分享，不要說教或堆砌形容詞。
+- 每則 body 約 200–320 字（分類寫法另有指定時照分類寫法），分 2–3 段，用 \\n\\n 分段；口吻親切、像朋友分享，不要說教或堆砌形容詞。
 - 內容必須正確、有根據。不確定或有爭議的說法要寫「一說」或「據傳」，絕不捏造數字、人名、年代或出處。
 - title 要短而吸引人（30 字內）；takeaway 是一句話的重點，讓人看完記得住（40 字內）。
 - keywords 給 2–4 個關鍵詞，方便日後搜尋。
 - wiki_title：這則主角在中文維基百科的確切條目名稱（例如「馬丘比丘」「老子」「忒修斯之船」「機會成本」「冬至」）；國旗填國家條目名。沒有合適條目就填空字串。
 - wiki_title_en：同一主角的英文維基百科條目名稱（例如 "Machu Picchu"），沒有就填空字串。
 - image_query：主角條目沒有圖時的備用配圖，填一個「有代表圖片」的英文維基百科條目名稱，要和內容直接相關、能拍到或畫出來的東西（例如 "Water immersion wrinkling"、"Onion"、"Theseus"）。
-- 不要重複「已寫過的題目」中的主題，也避免換句話說的同一主題。"""
+- 不要重複「已寫過的題目」中的主題，也避免換句話說的同一主題。
+- 如果某分類有「今日指定題目」，那是昨天已向讀者預告的，必須寫這個題目。
+- next_topic：明天這個分類要寫的具體題目（依「明日子主題」挑選，不可和今天或已寫過的重複），給編輯自己看，寫清楚主角是誰／什麼。
+- next_hint：給讀者看的明日預告，一句話（25 字內），勾起好奇但不要把答案說破，例如「為什麼北極熊的皮膚其實是黑色的？」。"""
+
+
+def previous_plan(day: dt.date) -> dict:
+    p = DATA / f"{(day - dt.timedelta(days=1)).isoformat()}.json"
+    if not p.exists():
+        return {}
+    doc = json.loads(p.read_text("utf-8"))
+    return {it["cat"]: it["next_topic"] for it in doc["items"] if it.get("next_topic")}
 
 
 def build_prompt(day: dt.date, days: list) -> tuple:
     n = (day - EPOCH).days
     today = day.isoformat()
+    tomorrow = day + dt.timedelta(days=1)
     term = solar_term(day)
+    term_next = solar_term(tomorrow)
     code, cname = pick_country(days, today)
+    ncode, ncname = pick_country(days + [{"date": today, "items": [{"cat": "flag", "code": code}]}], tomorrow.isoformat())
+    plan = previous_plan(day)
     past = {c["id"]: [] for c in CATEGORIES}
     for d in days:
         if d["date"] == today:
@@ -135,17 +152,21 @@ def build_prompt(day: dt.date, days: list) -> tuple:
 
     lines = [f"今天是 {today}（{['一','二','三','四','五','六','日'][day.weekday()]}）。請依下列 {len(CATEGORIES)} 個分類各寫一則，items 依此順序輸出，cat 填分類 id。", ""]
     subs = {}
+    next_subs = {}
     for c in CATEGORIES:
         sub = c["subs"][n % len(c["subs"])]
-        subs[c["id"]] = sub
+        nsub = c["subs"][(n + 1) % len(c["subs"])]
+        subs[c["id"]], next_subs[c["id"]] = sub, nsub
         extra = ""
         if c["id"] == "flag":
-            extra = f"\n  今天的國家：{cname}（ISO 代碼 {code}）"
+            extra = f"\n  今天的國家：{cname}（ISO 代碼 {code}）\n  明天的國家：{ncname}（next_topic 填這個國家）"
         if c["id"] == "term":
-            extra = f"\n  目前節氣：{term['name']}（{term['start']} 起，下一個是 {term['next_date']} 的{term['next']}）"
+            extra = f"\n  目前節氣：{term['name']}（{term['start']} 起，下一個是 {term['next_date']} 的{term['next']}）\n  明天的節氣：{term_next['name']}"
+        if plan.get(c["id"]) and c["id"] != "flag":
+            extra += f"\n  今日指定題目：{plan[c['id']]}"
         hist = "、".join(past[c["id"]]) or "（無）"
-        lines.append(f"■ cat={c['id']}｜{c['name']}｜今日子主題：{sub}\n  寫法：{c['guide']}{extra}\n  已寫過的題目：{hist}\n")
-    meta = {"country": {"code": code, "name": cname}, "solar_term": term, "subs": subs}
+        lines.append(f"■ cat={c['id']}｜{c['name']}｜今日子主題：{sub}｜明日子主題：{nsub}\n  寫法：{c['guide']}{extra}\n  已寫過的題目：{hist}\n")
+    meta = {"country": {"code": code, "name": cname}, "solar_term": term, "subs": subs, "next_subs": next_subs}
     return "\n".join(lines), meta
 
 
@@ -207,7 +228,8 @@ def main() -> None:
     items = []
     for it in sorted(result["items"], key=lambda x: order[x["cat"]]):
         c = cat_meta[it["cat"]]
-        it = {"cat": c["id"], "cat_name": c["name"], "emoji": c["emoji"], "sub": meta["subs"][c["id"]], **it}
+        it = {"cat": c["id"], "cat_name": c["name"], "emoji": c["emoji"], "sub": meta["subs"][c["id"]],
+              "next_sub": meta["next_subs"][c["id"]], **it}
         if c["id"] == "flag":
             it["code"] = meta["country"]["code"]
         items.append(it)
