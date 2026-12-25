@@ -53,7 +53,13 @@
       return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
     }).join('');
     var kws = (it.keywords || []).map(function (k) { return '<a class="kw" href="#/archive?q=' + encodeURIComponent(k) + '">#' + esc(k) + '</a>'; }).join('');
-    var pic = it.image ? '<figure class="pic"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" onerror="this.parentNode.remove()">' +
+    var hex = '';
+    if (it.hexagram) {
+      var h = it.hexagram, bars = '';
+      for (var li = 5; li >= 0; li--) bars += h.lines.charAt(li) === '1' ? '<i class="yang"></i>' : '<i class="yin"><b></b><b></b></i>';
+      hex = '<div class="hex"><div class="hex-lines">' + bars + '</div><div class="hex-name"><b>' + esc(h.name) + '</b><span>第 ' + h.no + ' 卦・' + esc(h.full) + '</span><span>上' + esc(h.upper) + '・下' + esc(h.lower) + '</span></div></div>';
+    }
+    var pic = it.image ? '<figure class="pic' + (it.tarot ? ' tarot' : '') + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" onerror="this.parentNode.remove()">' +
       (it.image_credit ? '<figcaption><a href="' + esc(it.image_credit) + '" target="_blank" rel="noopener">圖片：Wikimedia Commons</a></figcaption>' : '') + '</figure>' : '';
     var nextHtml = '';
     if (it.next_hint) {
@@ -68,7 +74,7 @@
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
       '<span class="sub">' + esc(it.sub) + '</span>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
-      flag + pic +
+      flag + hex + pic +
       '<h2>' + esc(it.title) + '</h2>' +
       (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
       '<div class="body">' + body + '</div>' +

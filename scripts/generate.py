@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).parent))
 from categories import CATEGORIES  # noqa: E402
 from countries import COUNTRIES  # noqa: E402
+import oracle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -162,7 +163,13 @@ def build_prompt(day: dt.date, days: list) -> tuple:
             extra = f"\n  今天的國家：{cname}（ISO 代碼 {code}）\n  明天的國家：{ncname}（next_topic 填這個國家）"
         if c["id"] == "term":
             extra = f"\n  目前節氣：{term['name']}（{term['start']} 起，下一個是 {term['next_date']} 的{term['next']}）\n  明天的節氣：{term_next['name']}"
-        if plan.get(c["id"]) and c["id"] != "flag":
+        if c["id"] == "iching":
+            h, hn = oracle.hexagram(day), oracle.hexagram(tomorrow)
+            extra = f"\n  今天的卦：第{h['no']}卦 {h['full']}（上{h['upper']}下{h['lower']}）\n  明天的卦：第{hn['no']}卦 {hn['full']}（next_topic 填這卦）"
+        if c["id"] == "tarot":
+            t, tn = oracle.tarot(day), oracle.tarot(tomorrow)
+            extra = f"\n  今天的牌：{t['zh']}（{t['en']}，{t['arcana']}）\n  明天的牌：{tn['zh']}（{tn['en']}，next_topic 填這張）"
+        if plan.get(c["id"]) and c["id"] not in ("flag", "iching", "tarot"):
             extra += f"\n  今日指定題目：{plan[c['id']]}"
         hist = "、".join(past[c["id"]]) or "（無）"
         lines.append(f"■ cat={c['id']}｜{c['name']}｜今日子主題：{sub}｜明日子主題：{nsub}\n  寫法：{c['guide']}{extra}\n  已寫過的題目：{hist}\n")
@@ -232,6 +239,12 @@ def main() -> None:
               "next_sub": meta["next_subs"][c["id"]], **it}
         if c["id"] == "flag":
             it["code"] = meta["country"]["code"]
+        if c["id"] == "iching":
+            it["hexagram"] = oracle.hexagram(day)
+        if c["id"] == "tarot":
+            t = oracle.tarot(day)
+            it["tarot"] = {"zh": t["zh"], "en": t["en"], "arcana": t["arcana"]}
+            it["image"], it["image_credit"] = t["image"], t["credit"]
         items.append(it)
     highlight = result["highlight"] if result["highlight"] in order else items[0]["cat"]
 

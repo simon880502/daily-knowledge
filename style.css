@@ -59,3 +59,13 @@ main{max-width:720px;margin:0 auto;padding:0 16px 40px}
 .next{display:block;margin:14px -22px -18px;padding:12px 22px;border-top:1px dashed var(--line);font-size:15px;color:var(--ink);text-decoration:none;border-radius:0 0 16px 16px}
 .next .nl{display:block;font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:2px}
 a.next:hover{background:var(--soft)}
+.hex{display:flex;align-items:center;gap:22px;margin:16px 0 6px;padding:18px;background:var(--soft);border-radius:12px}
+.hex-lines{display:flex;flex-direction:column;gap:7px;width:96px;flex:none}
+.hex-lines i{display:flex;justify-content:space-between;height:11px}
+.hex-lines .yang{background:var(--ink);border-radius:2px}
+.hex-lines .yin b{width:42%;background:var(--ink);border-radius:2px}
+.hex-name b{display:block;font:700 40px/1.1 var(--serif)}
+.hex-name span{display:block;color:var(--mute);font-size:14px}
+.pic.tarot{margin:14px 0 4px;background:none;text-align:center}
+.pic.tarot img{width:auto;max-width:62%;max-height:none;margin:0 auto;border-radius:10px;object-fit:contain;box-shadow:var(--shadow)}
+.pic.tarot figcaption{background:none;text-align:center;padding:4px 0 0}

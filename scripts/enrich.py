@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 UA = {"User-Agent": "daily-knowledge/1.0 (static site generator)"}
-NO_IMAGE = {"term"}  # 節氣與命理不配圖
+NO_IMAGE = {"term", "iching"}  # 節氣命理不配圖；易經卦象由網頁畫出
 
 
 def api(host: str, **params) -> dict:
