@@ -33,6 +33,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px 40px}
 .star.on{color:#e0a81c}
 .card h2{margin:10px 0 2px;font:700 23px/1.45 var(--serif)}
 .subtitle{margin:0 0 6px;color:var(--mute);font-size:15px}
+.card{overflow-wrap:anywhere}
 .body p{margin:.7em 0}
 .take{margin:14px 0 8px;padding:10px 14px;background:var(--soft);border-radius:10px;font-weight:600;font-size:16px}
 .take::before{content:"記住　";color:var(--accent)}

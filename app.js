@@ -82,13 +82,24 @@
       '<div class="kws">' + kws + wiki + '</div>' + nextHtml + '</article>';
   }
 
+  // 每次進入頁面都重新洗牌（複製一份，不動到快取的原始順序）
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+      a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
   function dayView(date, idx) {
     return loadDay(date).then(function (d) {
       var pos = idx.findIndex(function (x) { return x.date === date; });
       var newer = pos > 0 ? idx[pos - 1].date : null;
       var older = pos >= 0 && pos < idx.length - 1 ? idx[pos + 1].date : null;
       var st = d.solar_term;
-      var toc = d.items.map(function (it) {
+      var items = shuffled(d.items);
+      var toc = items.map(function (it) {
         return '<a href="#/day/' + date + '" data-jump="' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>';
       }).join('');
       app.innerHTML =
@@ -97,7 +108,7 @@
         '<div class="pager">' + (older ? '<a href="#/day/' + older + '">‹ 前一天</a>' : '<span></span>') +
         (newer ? '<a href="#/day/' + newer + '">後一天 ›</a>' : '<span></span>') + '</div></section>' +
         '<nav class="toc">' + toc + '</nav>' +
-        d.items.map(function (it) { return card(it, date); }).join('');
+        items.map(function (it) { return card(it, date); }).join('');
       window.scrollTo(0, 0);
     });
   }
