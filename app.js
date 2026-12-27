@@ -2,6 +2,8 @@
   'use strict';
   var app = document.getElementById('app');
   var FAV_KEY = 'dk-fav';
+  var EXPAND_KEY = 'dk-expand';
+  var BATCH = 10;
   var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
   var indexCache = null;
   var dayCache = {};
@@ -45,7 +47,7 @@
     });
   }
 
-  function card(it, date) {
+  function card(it, date, noId) {
     var id = date + '|' + it.cat;
     var on = favs().indexOf(id) >= 0;
     var flag = it.code ? '<img class="flag" src="https://flagcdn.com/w320/' + esc(it.code) + '.png" alt="' + esc(it.subtitle) + ' 國旗" loading="lazy">' : '';
@@ -70,7 +72,7 @@
       nextHtml = has ? '<a class="next" href="#/day/' + ns + '" data-jump="' + esc(it.cat) + '">' + inner + ' ›</a>' : '<p class="next">' + inner + '</p>';
     }
     var wiki = it.wiki ? '<a class="wiki" href="' + esc(it.wiki) + '" target="_blank" rel="noopener">維基百科 ↗</a>' : '';
-    return '<article class="card c-' + esc(it.cat) + '" id="' + esc(it.cat) + '">' +
+    return '<article class="card c-' + esc(it.cat) + '"' + (noId ? '' : ' id="' + esc(it.cat) + '"') + '>' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
       '<span class="sub">' + esc(it.sub) + '</span>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
@@ -156,6 +158,41 @@
     });
   }
 
+  function isExpanded() {
+    try { return localStorage.getItem(EXPAND_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  // 回顧展開模式：由新到舊，一次載入 BATCH 天，接近底部再載入下一批
+  function fillCards(box, rows) {
+    var pos = 0, busy = false;
+    var more = document.createElement('p');
+    more.className = 'more';
+    box.after(more);
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) next();
+    }, { rootMargin: '1000px' });
+    function next() {
+      if (!box.isConnected) { io.disconnect(); return; }
+      if (busy) return;
+      busy = true;
+      more.textContent = '載入中…';
+      var batch = rows.slice(pos, pos + BATCH);
+      Promise.all(batch.map(function (r) { return loadDay(r.date).catch(function () { return null; }); })).then(function (docs) {
+        if (!box.isConnected) { io.disconnect(); return; }
+        box.insertAdjacentHTML('beforeend', batch.map(function (r, i) {
+          var head = '<p class="favdate"><a href="#/day/' + r.date + '" data-jump="' + esc(r.cat) + '">' + r.date + '　' + fmtDate(r.date) + '</a></p>';
+          var it = docs[i] && docs[i].items.find(function (x) { return x.cat === r.cat; });
+          return head + (it ? card(it, r.date, true) : '<p class="empty">這天的內容載入失敗，請重新整理再試。</p>');
+        }).join(''));
+        pos += batch.length;
+        busy = false;
+        io.disconnect();
+        if (pos < rows.length) { more.textContent = ''; io.observe(more); } else more.remove();
+      });
+    }
+    next();
+  }
+
   function archiveView(q, cat) {
     setNav('archive');
     return loadIndex().then(function (idx) {
@@ -165,6 +202,8 @@
       var ql = (q || '').toLowerCase();
       var months = {};
       var count = 0;
+      var rows = [];
+      var expand = !!cat && isExpanded();
       idx.forEach(function (d) {
         var items = d.items.filter(function (it) {
           if (cat && it.cat !== cat) return false;
@@ -173,6 +212,7 @@
         });
         if (!items.length) return;
         count += items.length;
+        if (cat) rows.push({ date: d.date, cat: cat });
         var m = d.date.slice(0, 7);
         (months[m] = months[m] || []).push({ d: d, items: items });
       });
@@ -183,8 +223,10 @@
       var html = '<section class="hero small"><h1>' + (cat ? esc(names[cat] || cat) : '回顧') + '</h1>' +
         '<p class="term">共 ' + idx.length + ' 天・' + count + ' 則</p>' +
         '<input id="q" type="search" placeholder="搜尋標題或關鍵詞" value="' + esc(q || '') + '"></section>' +
-        '<div class="chips">' + chips + '</div>';
-      Object.keys(months).forEach(function (m) {
+        '<div class="chips">' + chips + '</div>' +
+        (cat ? '<label class="switch"><input id="expand" type="checkbox" role="switch"' + (expand ? ' checked' : '') + '><i></i>展開卡片</label>' : '');
+      if (expand) html += '<div id="cards"></div>';
+      else Object.keys(months).forEach(function (m) {
         html += '<h3 class="month">' + m.replace('-', ' 年 ') + ' 月</h3><ul class="list">';
         months[m].forEach(function (row) {
           html += '<li><a class="day" href="#/day/' + row.d.date + '">' + row.d.date.slice(5).replace('-', '/') + '</a><div>' +
@@ -196,6 +238,12 @@
       });
       if (!count) html += '<p class="empty">找不到符合的內容。</p>';
       app.innerHTML = html;
+      if (expand && rows.length) fillCards(document.getElementById('cards'), rows);
+      var sw = document.getElementById('expand');
+      if (sw) sw.addEventListener('change', function () {
+        try { localStorage.setItem(EXPAND_KEY, sw.checked ? '1' : '0'); } catch (e) { /* 無法儲存就只影響這次 */ }
+        archiveView(input.value, cat);
+      });
       var input = document.getElementById('q');
       input.addEventListener('change', function () {
         location.hash = (cat ? '#/cat/' + cat : '#/archive') + (input.value ? '?q=' + encodeURIComponent(input.value) : '');
