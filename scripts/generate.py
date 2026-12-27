@@ -135,6 +135,14 @@ def previous_plan(day: dt.date) -> dict:
     return {it["cat"]: it["next_topic"] for it in doc["items"] if it.get("next_topic")}
 
 
+def next_titles(day: dt.date) -> dict:
+    """補舊日期時，隔天可能已經有內容，預告要對得上。"""
+    p = DATA / f"{(day + dt.timedelta(days=1)).isoformat()}.json"
+    if not p.exists():
+        return {}
+    return {it["cat"]: f"{it['title']}（{it['subtitle']}）" for it in json.loads(p.read_text("utf-8"))["items"]}
+
+
 def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
     n = (day - EPOCH).days
     today = day.isoformat()
@@ -144,6 +152,7 @@ def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
     code, cname = pick_country(days, today)
     ncode, ncname = pick_country(days + [{"date": today, "items": [{"cat": "flag", "code": code}]}], tomorrow.isoformat())
     plan = previous_plan(day)
+    after = next_titles(day) if existing else {}
     past = {c["id"]: [] for c in CATEGORIES}
     for d in days:
         if d["date"] == today:
@@ -176,6 +185,8 @@ def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
             extra = f"\n  今天的牌：{t['zh']}（{t['en']}，{t['arcana']}）\n  明天的牌：{tn['zh']}（{tn['en']}，next_topic 填這張）"
         if plan.get(c["id"]) and c["id"] not in ("flag", "iching", "tarot"):
             extra += f"\n  今日指定題目：{plan[c['id']]}"
+        if after.get(c["id"]):
+            extra += f"\n  明天的內容已經寫好，next_topic 和 next_hint 必須對應這個題目：{after[c['id']]}"
         hist = "、".join(past[c["id"]]) or "（無）"
         lines.append(f"■ cat={c['id']}｜{c['name']}｜今日子主題：{sub}｜明日子主題：{nsub}\n  寫法：{c['guide']}{extra}\n  已寫過的題目：{hist}\n")
     meta = {"country": {"code": code, "name": cname}, "solar_term": term, "subs": subs, "next_subs": next_subs}
