@@ -59,6 +59,31 @@
    "image_credit": "https://zh.wikipedia.org/wiki/File:Socrates_Louvre.jpg"
   },
   {
+   "cat": "animal",
+   "cat_name": "動物冷知識",
+   "emoji": "🐾",
+   "sub": "動物冷知識",
+   "next_sub": "動物冷知識",
+   "title": "樹懶一週才下樹一次，只為了上廁所",
+   "subtitle": "三趾樹懶 Brown-throated three-toed sloth",
+   "body": "樹懶幾乎一輩子都掛在樹上，但大約每週一次，牠會慢慢爬到地面，在樹根附近挖個小洞上廁所，再埋起來。這個舉動其實相當冒險：在地面上牠動作笨拙，容易被美洲豹、大型猛禽或蛇盯上。\n\n為什麼要冒這個險？科學家提出過一個說法：樹懶的毛裡住著一種叫樹懶蛾的小蛾，牠們在樹懶下樹排便時，把卵產在糞便裡，幼蟲在糞便中長大，成蟲再飛回樹懶身上。蛾死後讓毛裡長出更多藻類，藻類可能成為樹懶的食物來源，也有助於偽裝。這個「蛾—藻—樹懶」互利的假說來自 2014 年的研究，不過至今仍有爭論，並非定論。\n\n另一個背景是樹懶的新陳代謝極慢，吃的葉子要花好幾天甚至一個月以上才消化完，所以排便次數很少。下一次看到慢吞吞的樹懶，也許可以想想，牠每週一次的外出，可能是一場風險很高的生態大事。",
+   "takeaway": "樹懶每週冒險下樹上廁所，可能與毛裡的蛾和藻類有關。",
+   "keywords": [
+    "樹懶",
+    "樹懶蛾",
+    "共生",
+    "新陳代謝"
+   ],
+   "wiki_title": "樹懶",
+   "wiki_title_en": "Sloth",
+   "image_query": "Brown-throated three-toed sloth",
+   "next_topic": "章魚以外的海洋生物：櫻花蝦或鸚嘴魚（鸚哥魚）睡前會吐黏液做「睡袋」，寫鸚嘴魚",
+   "next_hint": "有種魚睡覺前，會先替自己做一個「睡袋」？",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%A0%91%E6%87%92",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/MC_Drei-Finger-Faultier.jpg/960px-MC_Drei-Finger-Faultier.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:MC_Drei-Finger-Faultier.jpg"
+  },
+  {
    "cat": "nature",
    "cat_name": "自然與宇宙",
    "emoji": "🌌",
@@ -106,6 +131,31 @@
    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%9C%A3%E5%AE%B6%E5%A0%82",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/View_of_Sagrada_Familia_2026_corrected.jpg/960px-View_of_Sagrada_Familia_2026_corrected.jpg",
    "image_credit": "https://zh.wikipedia.org/wiki/File:View_of_Sagrada_Familia_2026_corrected.jpg"
+  },
+  {
+   "cat": "tale",
+   "cat_name": "各國童話",
+   "emoji": "🧚",
+   "sub": "亞洲與大洋洲",
+   "next_sub": "歐洲",
+   "title": "猴子與鱷魚：沒帶心出門的猴子",
+   "subtitle": "印度・猴子與鱷魚（The Monkey and the Crocodile，《五卷書》）",
+   "body": "河邊的大樹上住著一隻猴子，常把甜美的果子丟給河裡的鱷魚吃，兩個成了好朋友。鱷魚把果子帶回家給妻子，妻子嘗了很喜歡，心想：天天吃這種果子的猴子，心一定更甜美。於是她裝病，說只有吃猴子的心才能治好。\n\n鱷魚為了妻子，邀猴子到河對岸作客，說那裡有更多水果。猴子坐上牠的背，游到河中央時，鱷魚忍不住說出真話：要用你的心給妻子治病。猴子嚇了一跳，但很快鎮定下來，說：「哎呀，你怎麼不早說？我的心都掛在樹上晾著呢，沒帶在身上。快帶我回去拿！」\n\n鱷魚信以為真，馬上游回岸邊。猴子一跳上岸就竄到樹梢，對著鱷魚大笑：「你這個傻瓜，哪有誰的心會放在樹上？」鱷魚只好慚愧地離開，既失去了朋友，也沒能讓妻子如願。\n\n這個故事出自古印度的寓言集《五卷書》（Panchatantra），成書年代約在西元前後數世紀間，由梵文流傳，後來被譯成多種語言，傳到中東、歐洲，以及佛教的《本生經》也有類似情節，在東南亞與日本也有演變版本，如日本傳說中的「猿與水母」。其中一個版本以猴子、鱷魚為主角，也有版本是猴子與海豚或水母。故事反映的是以智取勝的處世觀：遇到危險時保持冷靜，比逞強更能保命。",
+   "takeaway": "遇到危機先冷靜，機智往往比力氣更能救命。",
+   "keywords": [
+    "五卷書",
+    "印度寓言",
+    "猴子",
+    "鱷魚"
+   ],
+   "wiki_title": "五卷書",
+   "wiki_title_en": "Panchatantra",
+   "image_query": "Mugger crocodile",
+   "next_topic": "歐洲：冰島或挪威的民間故事，如《東邊的太陽西邊的月亮》（White-Bear-King-Valemon/East of the Sun and West of the Moon）",
+   "next_hint": "一位少女為了尋回丈夫，竟要去日月之外的地方？",
+   "wiki": "https://en.wikipedia.org/wiki/Panchatantra",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Panchatantra_page.jpg",
+   "image_credit": "https://en.wikipedia.org/wiki/File:Panchatantra_page.jpg"
   },
   {
    "cat": "language",
