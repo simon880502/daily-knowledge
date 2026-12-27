@@ -19,6 +19,10 @@ on:
         description: "只補當天還沒有的分類（不推播）"
         type: boolean
         default: false
+      dates:
+        description: "搭配 fill：要補的日期，空白分隔、由新到舊（不填就是今天）"
+        type: string
+        default: ""
   push:
     branches: [main]
     paths-ignore: ["data/**"]
@@ -65,9 +69,14 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           KNOW_FILL: ${{ inputs.fill && '1' || '' }}
+          DATES: ${{ inputs.fill && inputs.dates || '' }}
         run: |
           pip install -q anthropic
-          python scripts/generate.py
+          if [ -n "$DATES" ]; then
+            for d in $DATES; do KNOW_DATE="$d" python scripts/generate.py; done
+          else
+            python scripts/generate.py
+          fi
 
       - name: Commit data
         if: steps.plan.outputs.gen == 'true'
