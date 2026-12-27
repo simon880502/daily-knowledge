@@ -4,6 +4,7 @@
   ANTHROPIC_API_KEY  必填
   KNOW_DATE          選填，指定日期 YYYY-MM-DD（預設為台北時間今天）
   KNOW_DRY_RUN=1     選填，不呼叫 API，只印出 prompt
+  KNOW_FILL=1        選填，保留當天已有的內容，只補還沒有的分類（新增分類時用）
 """
 import datetime as dt
 import json
@@ -134,7 +135,7 @@ def previous_plan(day: dt.date) -> dict:
     return {it["cat"]: it["next_topic"] for it in doc["items"] if it.get("next_topic")}
 
 
-def build_prompt(day: dt.date, days: list) -> tuple:
+def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
     n = (day - EPOCH).days
     today = day.isoformat()
     tomorrow = day + dt.timedelta(days=1)
@@ -150,11 +151,15 @@ def build_prompt(day: dt.date, days: list) -> tuple:
         for it in d["items"]:
             if it["cat"] in past and len(past[it["cat"]]) < HISTORY_PER_CAT:
                 past[it["cat"]].append(it["title"])
+    # 動物專欄是後來才獨立出來的，以前的動物題目寫在 nature
+    past["animal"] += past["nature"]
 
-    lines = [f"今天是 {today}（{['一','二','三','四','五','六','日'][day.weekday()]}）。請依下列 {len(CATEGORIES)} 個分類各寫一則，items 依此順序輸出，cat 填分類 id。", ""]
+    lines = [f"今天是 {today}（{['一','二','三','四','五','六','日'][day.weekday()]}）。請依下列 {len(cats)} 個分類各寫一則，items 依此順序輸出，cat 填分類 id。", ""]
+    if existing:
+        lines += ["今天其他分類已經寫好，不要和這些題目重複：" + "、".join(it["title"] for it in existing), ""]
     subs = {}
     next_subs = {}
-    for c in CATEGORIES:
+    for c in cats:
         sub = c["subs"][n % len(c["subs"])]
         nsub = c["subs"][(n + 1) % len(c["subs"])]
         subs[c["id"]], next_subs[c["id"]] = sub, nsub
@@ -201,8 +206,8 @@ def call_claude(prompt: str) -> dict:
     return json.loads(text)
 
 
-def validate(result: dict) -> None:
-    want = [c["id"] for c in CATEGORIES]
+def validate(result: dict, cats: list) -> None:
+    want = [c["id"] for c in cats]
     got = [it["cat"] for it in result["items"]]
     if sorted(got) != sorted(want):
         raise ValueError(f"categories mismatch: {got}")
@@ -215,7 +220,16 @@ def main() -> None:
     day = dt.date.fromisoformat(os.environ["KNOW_DATE"]) if os.environ.get("KNOW_DATE") else dt.datetime.now(TPE).date()
     today = day.isoformat()
     days = load_index()
-    prompt, meta = build_prompt(day, days)
+    old = None
+    if os.environ.get("KNOW_FILL"):
+        old = json.loads((DATA / f"{today}.json").read_text("utf-8"))
+    existing = old["items"] if old else []
+    have = {it["cat"] for it in existing}
+    cats = [c for c in CATEGORIES if c["id"] not in have]
+    if not cats:
+        print(f"{today}: nothing to fill")
+        return
+    prompt, meta = build_prompt(day, days, cats, existing)
     if os.environ.get("KNOW_DRY_RUN"):
         print(prompt)
         return
@@ -223,7 +237,7 @@ def main() -> None:
     for attempt in (1, 2):
         try:
             result = call_claude(prompt)
-            validate(result)
+            validate(result, cats)
             break
         except Exception as e:  # noqa: BLE001
             print(f"attempt {attempt} failed: {e}", file=sys.stderr)
@@ -249,11 +263,16 @@ def main() -> None:
     highlight = result["highlight"] if result["highlight"] in order else items[0]["cat"]
 
     doc = {"date": today, "solar_term": meta["solar_term"], "highlight": highlight, "items": items}
+    # 補分類時只替新的項目配圖，舊內容原封不動
     try:
         from enrich import enrich_doc
         enrich_doc(doc)
     except Exception as e:  # noqa: BLE001  配圖失敗不影響當天內容
         print(f"enrich failed: {e}", file=sys.stderr)
+    if old:
+        highlight = old["highlight"]
+        items = sorted(existing + items, key=lambda x: order.get(x["cat"], len(order)))
+        doc = {**old, "items": items}
     DATA.mkdir(exist_ok=True)
     (DATA / f"{today}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), "utf-8")
 

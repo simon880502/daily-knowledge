@@ -82,14 +82,49 @@
       '<div class="kws">' + kws + wiki + '</div>' + nextHtml + '</article>';
   }
 
-  // 每次進入頁面都重新洗牌（複製一份，不動到快取的原始順序）
-  function shuffled(list) {
-    var a = list.slice();
+  // 用日期當種子洗牌：每天順序不同，但同一天每次打開都一樣
+  function shuffled(list, date) {
+    var a = list.slice(), seed = 2166136261;
+    for (var k = 0; k < date.length; k++) seed = Math.imul(seed ^ date.charCodeAt(k), 16777619);
+    function rand() { // mulberry32
+      seed = (seed + 0x6D2B79F5) | 0;
+      var x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    }
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1)), t = a[i];
+      var j = Math.floor(rand() * (i + 1)), t = a[i];
       a[i] = a[j]; a[j] = t;
     }
     return a;
+  }
+
+  // 直接跳到某張卡片。上方圖片晚一步載入會把版面往下推，
+  // 所以在使用者自己開始捲動之前，每載入一張圖就重新對準一次
+  var stopPin = null;
+  function jumpTo(id) {
+    if (stopPin) stopPin();
+    function align() {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' }); else stop();
+    }
+    function later() { requestAnimationFrame(function () { if (stopPin === stop) align(); }); }
+    var userEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    var timer = setTimeout(stop, 8000);
+    function stop() {
+      clearTimeout(timer);
+      app.removeEventListener('load', later, true);
+      app.removeEventListener('error', later, true);
+      userEvents.forEach(function (n) { window.removeEventListener(n, stop); });
+      window.removeEventListener('hashchange', stop);
+      if (stopPin === stop) stopPin = null;
+    }
+    stopPin = stop;
+    app.addEventListener('load', later, true);
+    app.addEventListener('error', later, true);
+    userEvents.forEach(function (n) { window.addEventListener(n, stop, { passive: true }); });
+    window.addEventListener('hashchange', stop);
+    align();
   }
 
   function dayView(date, idx) {
@@ -98,7 +133,7 @@
       var newer = pos > 0 ? idx[pos - 1].date : null;
       var older = pos >= 0 && pos < idx.length - 1 ? idx[pos + 1].date : null;
       var st = d.solar_term;
-      var items = shuffled(d.items);
+      var items = shuffled(d.items, date);
       var toc = items.map(function (it) {
         return '<a href="#/day/' + date + '" data-jump="' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>';
       }).join('');
@@ -109,7 +144,7 @@
         (newer ? '<a href="#/day/' + newer + '">後一天 ›</a>' : '<span></span>') + '</div></section>' +
         '<nav class="toc">' + toc + '</nav>' +
         items.map(function (it) { return card(it, date); }).join('');
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     });
   }
 
@@ -223,8 +258,7 @@
       var latest = indexCache && indexCache[0] && '#/day/' + indexCache[0].date;
       if (here === href || (here === '#/' && href === latest)) {
         e.preventDefault();
-        var el = document.getElementById(target);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        jumpTo(target);
       } else {
         sessionStorage.setItem('dk-jump', target);
       }
@@ -237,8 +271,7 @@
       var t = sessionStorage.getItem('dk-jump');
       if (t) {
         sessionStorage.removeItem('dk-jump');
-        var el = document.getElementById(t);
-        if (el) el.scrollIntoView();
+        jumpTo(t);
       }
     });
   };
