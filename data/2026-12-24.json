@@ -60,6 +60,31 @@
    "next_sub": "名言佳句"
   },
   {
+   "cat": "animal",
+   "cat_name": "動物冷知識",
+   "emoji": "🐾",
+   "sub": "動物冷知識",
+   "next_sub": "動物冷知識",
+   "title": "蝴蝶是用腳在「嚐」東西的",
+   "subtitle": "蝴蝶・Butterfly",
+   "body": "你看過蝴蝶停在花上，細細的腳一直踩來踩去嗎？牠不只是在站穩，其實是在「嚐味道」。\n\n許多蝴蝶的腳部末端（跗節）布滿了化學感受器，能感測糖分和其他化學物質。蝶一落到葉子或花上，腳一碰到就能知道這是不是好吃的蜜源，不用把口器伸出去試。\n\n這招對雌蝶更重要。牠要替下一代找對植物產卵，因為毛毛蟲通常只吃特定幾種植物。雌蝶會停在葉面上，用腳輕輕敲打或刮擦，藉此感受葉片表面釋出的化學訊號，確認是不是毛毛蟲能吃的寄主植物，才放心把卵產下去。\n\n所以下次看到蝴蝶在葉子上「踏步」，別以為牠只是休息。牠正在用腳替孩子做一場味覺檢查，這也是昆蟲在演化中把感官長在最方便位置的好例子。",
+   "takeaway": "蝴蝶的腳能嚐味道，用來找蜜源，也替寶寶挑對葉子。",
+   "keywords": [
+    "蝴蝶",
+    "味覺",
+    "化學感受器",
+    "昆蟲"
+   ],
+   "wiki_title": "蝴蝶",
+   "wiki_title_en": "Butterfly",
+   "image_query": "Butterfly",
+   "next_topic": "啄木鳥的舌頭，繞過後腦勺長在頭骨外（啄木鳥・Woodpecker）",
+   "next_hint": "啄木鳥的舌頭，竟然長得繞過後腦勺？",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E8%9D%B4%E8%9D%B6",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Papilio_polytes_polytes_bytreef.jpg/960px-Papilio_polytes_polytes_bytreef.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Papilio_polytes_polytes_bytreef.jpg"
+  },
+  {
    "cat": "nature",
    "cat_name": "自然與宇宙",
    "emoji": "🌌",
@@ -108,6 +133,31 @@
    "next_topic": "威爾斯超長地名 Llanfairpwllgwyngyll… 的由來",
    "next_hint": "歐洲最長的地名，念完要喘口氣",
    "next_sub": "世界冷門地名與由來"
+  },
+  {
+   "cat": "tale",
+   "cat_name": "各國童話",
+   "emoji": "🧚",
+   "sub": "歐洲",
+   "next_sub": "非洲與中東",
+   "title": "她是蛇王的妻子，孩子卻變成了樹",
+   "subtitle": "立陶宛・Eglė the Queen of Serpents（蛇后埃格蕾）",
+   "body": "很久以前，立陶宛有個叫埃格蕾的女孩，和姊妹們去海邊洗澡。上岸後，她發現自己的衣服裡盤著一條草蛇，蛇開口說：「誰肯嫁給我，我才還你衣服。」姊妹們都嚇跑了，只有埃格蕾隨口答應。\n\n幾天後，一群草蛇來到她家，要迎娶這位新娘。埃格蕾被帶到海底，嫁給了蛇王，也就是年輕的蛇王子日爾溫納斯（Žilvinas）。他們在海底宮殿過得很幸福，生下了三個兒子和一個女兒，孩子們的名字分別是橡樹、白蠟樹、樺樹和山楊。\n\n但埃格蕾想念家人，帶著孩子回岸上探望。家人不願讓她回到海裡，也想殺掉那個「蛇丈夫」。丈夫上岸時，埃格蕾要唱一段暗號，海面才會泛起乳白色泡沫，他才會出現。哥哥們逼問妹妹，據說最後是最小的女兒說出了暗號。哥哥們學會暗號後，在海邊唱歌，日爾溫納斯一現身就被殺死了。\n\n埃格蕾得知丈夫已死，悲痛欲絕，把孩子們都變成了樹：自己變成雲杉，三個兒子變成橡樹、白蠟樹和樺樹，說出暗號的女兒則變成了山楊。傳說山楊的葉子總是在沒有風的時候也微微顫抖，就是因為她的愧疚。\n\n這是立陶宛最著名的民間故事之一，其中一個版本的結尾即是如此（各版本細節不同）。故事還有詩歌、舞劇的改編版本。它反映了波羅的海人對樹木與自然的敬重，也呈現了人與自然之間的愛情和禁忌。",
+   "takeaway": "立陶宛傳說：蛇后埃格蕾的家人失去了彼此，後代都變成了樹。",
+   "keywords": [
+    "立陶宛",
+    "蛇后",
+    "民間故事",
+    "樹木"
+   ],
+   "wiki_title": "",
+   "wiki_title_en": "Eglė the Queen of Serpents",
+   "image_query": "Grass snake",
+   "next_topic": "衣索比亞・The Lion's Whisker（獅子的鬍鬚）",
+   "next_hint": "她用幾個月的耐心，換來一根獅子的鬍鬚",
+   "wiki": "https://en.wikipedia.org/wiki/Egl%C4%97_the_Queen_of_Serpents",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Egle_the_Queen_of_Serpents_at_Glebe_Park_%28214042811%29.jpg/960px-Egle_the_Queen_of_Serpents_at_Glebe_Park_%28214042811%29.jpg",
+   "image_credit": "https://en.wikipedia.org/wiki/File:Egle_the_Queen_of_Serpents_at_Glebe_Park_%28214042811%29.jpg"
   },
   {
    "cat": "language",
@@ -281,6 +331,68 @@
    "next_topic": "冬至養生習俗＋五行相生相剋",
    "next_hint": "金木水火土，怎麼互相生剋？",
    "next_sub": "節氣與命理知識"
+  },
+  {
+   "cat": "iching",
+   "cat_name": "易經一卦",
+   "emoji": "☯️",
+   "sub": "六十四卦",
+   "next_sub": "六十四卦",
+   "title": "還沒到終點，才是最有趣的時候",
+   "subtitle": "第64卦・火水未濟",
+   "body": "《周易》卦辭說：「未濟：亨，小狐汔濟，濡其尾，无攸利。」白話是：事情還沒完成，但仍有亨通的可能。就像小狐狸快要渡過河時，尾巴弄濕了，這時若輕忽，就難有好結果。意思是：最後一哩路最容易大意。\n\n這卦上離（火）、下坎（水）。火的性質向上，水的性質向下，兩者各走各路，沒有交會，所以叫「未濟」，也就是還沒有完成。但這不是失敗，而是一種「尚未」的狀態：事情還在中途，仍有調整和發展的空間。有趣的是，《周易》以既濟為第63卦，未濟為最後一卦，象徵事物終而復始，結束的地方也是下一個循環的起點。\n\n生活上，這卦提醒我們：專案快收尾時，最需要把細節再檢查一遍，別因為勝利在望就鬆懈。若事情還沒有結果，也不必太焦慮，先看清楚水與火的位置，找出該調整的地方，再往前一步。完成只是階段，持續前進才是常態。",
+   "takeaway": "事情還沒完成，別急著放鬆；終點之後，往往是新的開始。",
+   "keywords": [
+    "未濟",
+    "易經",
+    "火水",
+    "終而復始"
+   ],
+   "wiki_title": "未濟卦",
+   "wiki_title_en": "Hexagram 64",
+   "image_query": "",
+   "next_topic": "第1卦・乾為天（天行不息：一切開始的力量）",
+   "next_hint": "六條陽爻齊聚，會是什麼樣的力量？",
+   "hexagram": {
+    "no": 64,
+    "name": "未濟",
+    "upper": "離",
+    "lower": "坎",
+    "full": "火水未濟",
+    "lines": "010101",
+    "symbol": "䷿"
+   },
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9C%AA%E6%BF%9F%E5%8D%A6"
+  },
+  {
+   "cat": "tarot",
+   "cat_name": "每日塔羅",
+   "emoji": "🃏",
+   "sub": "偉特塔羅",
+   "next_sub": "偉特塔羅",
+   "title": "計畫已經啟程，視野也隨之開闊",
+   "subtitle": "權杖三・Three of Wands・小阿爾克那",
+   "body": "牌面上有一個人站在高處，背對著我們，穿著華麗的長袍，一手握著一根權杖，另外兩根權杖穩穩地立在身旁的地面。他遠眺著海面，遠方有船隻航行，天空是一片溫暖的黃色。象徵他不是只想著一個點子，而是已經把事情推出去，並且正等待成果回來。\n\n正位時，這張牌代表遠見、擴展與規劃。你的第一步已經跨出，現在需要的是耐心觀察，讓事情在更大的舞台上發展。它也可能提醒你，眼光放遠，看看合作、市場或海外機會。\n\n逆位時，可能表示計畫延遲、預期的船還沒靠岸，或者你對全局的掌握不夠清楚。也可能是在提醒你：不要只盯著等待的焦慮，檢查一下是不是方向、溝通或資源出了問題。\n\n今天，你可以問自己：我已經出發的事情，現在需要的是繼續等待，還是主動調整航道？",
+   "takeaway": "種子已經播下，現在學會等待，也要看清遠方的船。",
+   "keywords": [
+    "權杖三",
+    "塔羅",
+    "遠見",
+    "規劃"
+   ],
+   "wiki_title": "",
+   "wiki_title_en": "Suit of Wands",
+   "image_query": "",
+   "next_topic": "星星・The Star・大阿爾克那",
+   "next_hint": "風暴過後，抬頭還有光",
+   "tarot": {
+    "zh": "權杖三",
+    "en": "Three of Wands",
+    "arcana": "小阿爾克那・權杖"
+   },
+   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wands03.jpg?width=500",
+   "image_credit": "https://commons.wikimedia.org/wiki/File:Wands03.jpg",
+   "wiki": "https://en.wikipedia.org/wiki/Suit_of_wands"
   }
  ]
 }

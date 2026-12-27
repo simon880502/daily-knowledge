@@ -60,6 +60,31 @@
    "image_credit": "https://zh.wikipedia.org/wiki/File:Commentaries_of_the_Analects_of_Confucius.jpg"
   },
   {
+   "cat": "animal",
+   "cat_name": "動物冷知識",
+   "emoji": "🐾",
+   "sub": "動物冷知識",
+   "next_sub": "動物冷知識",
+   "title": "袋熊的便便是方塊形的",
+   "subtitle": "袋熊 Wombat",
+   "body": "動物界幾乎都排圓形或條狀的便便，袋熊卻是少數會排出方塊狀糞便的動物。牠們每天晚上會把這些小方塊一顆顆疊在石頭、倒木或土堆上，看起來像一堆小骰子。\n\n這個謎團在 2018 年左右由美國研究團隊（喬治亞理工學院的楊（Patricia Yang）等人）研究解開。他們發現，袋熊腸道後段的肌肉彈性並不均勻：有的地方比較硬、有的地方比較軟，腸子收縮時，軟的部分被擠壓拉伸得多，硬的部分幾乎不動。糞便在腸子裡一邊脫水一邊被這樣有節奏地推擠，最後就被「塑形」成方塊，而不是在最後一刻被擠出方形的出口，因為袋熊的肛門其實是圓的。\n\n為什麼要大費周章做成方塊？一般認為，這和袋熊用糞便來傳遞訊息有關。袋熊視力不好，要靠氣味標示地盤、吸引伴侶，方塊不容易滾走，疊在突起的地方更顯眼、更能留住氣味。這個用途是目前較被接受的推測，仍有研究者持保留態度。\n\n下次看到袋熊，別只覺得牠憨憨的，牠的腸子可是一台精密的「天然模具機」。",
+   "takeaway": "袋熊的腸道軟硬不均，才能把便便擠成方塊。",
+   "keywords": [
+    "袋熊",
+    "方形糞便",
+    "腸道",
+    "澳洲動物"
+   ],
+   "wiki_title": "袋熊",
+   "wiki_title_en": "Wombat",
+   "image_query": "Common wombat",
+   "next_topic": "樹懶一週才下樹一次，只為了上廁所（三趾樹懶 Brown-throated three-toed sloth）",
+   "next_hint": "為什麼樹懶寧可冒險，也要一週下樹一次？",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E8%A2%8B%E7%86%8A",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Vombatus_ursinus_%28Wombat_in_snow%29.jpg",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Vombatus_ursinus_%28Wombat_in_snow%29.jpg"
+  },
+  {
    "cat": "nature",
    "cat_name": "自然與宇宙",
    "emoji": "🌌",
@@ -108,6 +133,31 @@
    "wiki": "https://en.wikipedia.org/wiki/La_Tomatina",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/960px-Tomato_je.jpg",
    "image_credit": "https://en.wikipedia.org/wiki/File:Tomato_je.jpg"
+  },
+  {
+   "cat": "tale",
+   "cat_name": "各國童話",
+   "emoji": "🧚",
+   "sub": "美洲",
+   "next_sub": "亞洲與大洋洲",
+   "title": "狐狸想去天上吃宴席，結果摔了個大跟斗",
+   "subtitle": "安地斯山區（克丘亞人）・The Fox and the Condor（狐狸與神鷲）",
+   "body": "很久很久以前，安地斯山上有隻愛面子又貪吃的狐狸。有一天，牠聽說天上要辦一場盛大的宴席，只有神鷲們受邀參加。狐狸饞得口水直流，纏著神鷲說：「帶我去吧！我保證乖乖的。」神鷲被煩得沒辦法，只好讓牠爬上背，一起飛上雲端。\n\n到了天上，果然佳餚滿桌、酒水不斷。狐狸一進場就忘了承諾，埋頭猛吃猛喝，還趁機調戲場上的女士、出言不遜。神鷲們看得直搖頭，宴會結束時，大家悄悄飛走，把喝得爛醉、睡得呼呼響的狐狸留在天上。\n\n狐狸醒來，發現天地只剩自己，慌了手腳。牠急中生智，把能找到的草和繩子編成一條長繩，一端綁在天上，另一端慢慢往下垂，沿著繩子往下爬。爬到一半，繩子卻不夠長，離地面還遠得很。這時有鳥飛過，狐狸大喊求救，但沒人理這個耍賴的傢伙。最後繩子斷了，在其中一個版本裡，狐狸直直摔向地面，摔得粉身碎骨；也有版本說牠只是摔得灰頭土臉，從此學乖。\n\n這個故事流傳於秘魯、玻利維亞一帶的安地斯高原，是克丘亞人口中常見的「狐狸系列」民間故事，其他類似的版本也在拉丁美洲各地流傳，細節各有不同。狐狸在這裡是貪心、愛吹牛的反派，用來提醒大家：不要因為想要好處就忘了分寸。神鷲則是山地的神聖動物，被視為連結天與地的使者，所以故事裡的天上宴席，也帶有人與神靈之間的分界。",
+   "takeaway": "貪心又沒禮貌的狐狸，連神鷲也不想帶你回家。",
+   "keywords": [
+    "克丘亞人",
+    "狐狸",
+    "神鷲",
+    "安地斯民間故事"
+   ],
+   "wiki_title": "安地斯神鷲",
+   "wiki_title_en": "Andean condor",
+   "image_query": "Andean condor",
+   "next_topic": "他騙過鳥女巫,躲進會開門的岩石（毛利人・Hatupatu and Kurangaituku(哈圖帕圖與鳥女)）",
+   "next_hint": "他怎麼騙過鳥女巫，躲進會開門的岩石？",
+   "wiki": "https://zh.wikipedia.org/zh-tw/%E5%AE%89%E7%AC%AC%E6%96%AF%E7%A5%9E%E9%B9%AB",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Kondor_2.JPG/960px-Kondor_2.JPG",
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Kondor_2.JPG"
   },
   {
    "cat": "language",
