@@ -47,6 +47,39 @@
     });
   }
 
+  var SHARE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  // 手機用系統分享選單；不支援時改成複製文字與連結
+  function shareCard(btn) {
+    var url = location.origin + location.pathname + '#/card/' + btn.getAttribute('data-share');
+    var title = btn.getAttribute('data-title');
+    var take = btn.getAttribute('data-take');
+    var text = title + (take ? '\n' + take : '');
+    function copy() {
+      var full = text + '\n' + url;
+      var p = navigator.clipboard ? navigator.clipboard.writeText(full) : Promise.reject();
+      p.then(function () { toast('已複製，可以貼給朋友'); }, function () { window.prompt('複製這個連結來分享', url); });
+    }
+    if (!navigator.share) { copy(); return; }
+    navigator.share({ title: title, text: text, url: url }).catch(function (e) {
+      if (e.name !== 'AbortError') copy(); // AbortError 是使用者自己取消
+    });
+  }
+
   function card(it, date, noId) {
     var id = date + '|' + it.cat;
     var on = favs().indexOf(id) >= 0;
@@ -75,6 +108,7 @@
     return '<article class="card c-' + esc(it.cat) + '"' + (noId ? '' : ' id="' + esc(it.cat) + '"') + '>' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
       '<span class="sub">' + esc(it.sub) + '</span>' +
+      '<button class="share" data-share="' + esc(date + '/' + it.cat) + '" data-title="' + esc(it.title) + '" data-take="' + esc(it.takeaway) + '" aria-label="分享這張卡片">' + SHARE_ICON + '</button>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
       flag + hex + pic +
       '<h2>' + esc(it.title) + '</h2>' +
@@ -146,6 +180,18 @@
         (newer ? '<a href="#/day/' + newer + '">後一天 ›</a>' : '<span></span>') + '</div></section>' +
         '<nav class="toc">' + toc + '</nav>' +
         items.map(function (it) { return card(it, date); }).join('');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+
+  // 分享連結打開的單卡頁
+  function cardView(date, cat) {
+    setNav('');
+    return loadIndex().then(function () { return loadDay(date); }).then(function (d) {
+      var it = d.items.find(function (x) { return x.cat === cat; });
+      if (!it) throw new Error('no card');
+      app.innerHTML = '<p class="favdate">' + esc(d.date) + '　' + fmtDate(d.date) + '</p>' + card(it, date) +
+        '<p class="more-day"><a href="#/day/' + esc(date) + '">看這天的全部 ' + d.items.length + ' 則 ›</a></p>';
       window.scrollTo({ top: 0, behavior: 'instant' });
     });
   }
@@ -283,7 +329,8 @@
     if ((m = h.match(/^\/day\/(\d{4}-\d{2}-\d{2})$/))) {
       setNav('');
       p = loadIndex().then(function (idx) { return dayView(m[1], idx); });
-    } else if ((m = h.match(/^\/cat\/(\w+)$/))) p = archiveView(q, m[1]);
+    } else if ((m = h.match(/^\/card\/(\d{4}-\d{2}-\d{2})\/(\w+)$/))) p = cardView(m[1], m[2]);
+    else if ((m = h.match(/^\/cat\/(\w+)$/))) p = archiveView(q, m[1]);
     else if (h === '/archive') p = archiveView(q, '');
     else if (h === '/fav') p = favView();
     else p = todayView();
@@ -291,6 +338,8 @@
   }
 
   app.addEventListener('click', function (e) {
+    var share = e.target.closest('[data-share]');
+    if (share) { shareCard(share); return; }
     var star = e.target.closest('[data-fav]');
     if (star) {
       var on = toggleFav(star.getAttribute('data-fav'));
