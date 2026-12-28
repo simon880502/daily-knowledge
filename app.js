@@ -113,8 +113,8 @@
       flag + hex + pic +
       '<h2>' + esc(it.title) + '</h2>' +
       (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
-      '<div class="body">' + body + '</div>' +
       '<p class="take">' + esc(it.takeaway) + '</p>' +
+      '<div class="body">' + body + '</div>' +
       '<div class="kws">' + kws + wiki + '</div>' + nextHtml + '</article>';
   }
 
