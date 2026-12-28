@@ -180,10 +180,10 @@ def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
             def term_day(t, d):
                 if t["start"] == d.isoformat():
                     return f"節氣日，介紹今天開始的「{t['name']}」"
-                return f"命理日，標題、副標、內文和預告都不要提節氣（包括{t['name']}）"
+                return f"命理日，不要另外介紹節氣（目前是{t['name']}，已經介紹過了），標題、副標和預告也不要放節氣；命理內容本身需要時可以順帶提到"
             extra = f"\n  今天寫：{term_day(term, day)}\n  明天寫：{term_day(term_next, tomorrow).replace('今天開始', '明天開始')}（next_topic 照這個方向）"
             if term["start"] != today:
-                extra += "\n  指定題目裡如果有節氣，忽略節氣，只寫命理的部分"
+                extra += "\n  指定題目裡如果有節氣名稱，略過它，只寫命理的部分"
         if c["id"] == "iching":
             h, hn = oracle.hexagram(day), oracle.hexagram(tomorrow)
             extra = f"\n  今天的卦：第{h['no']}卦 {h['full']}（上{h['upper']}下{h['lower']}）\n  明天的卦：第{hn['no']}卦 {hn['full']}（next_topic 填這卦）"
