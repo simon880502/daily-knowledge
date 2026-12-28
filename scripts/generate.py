@@ -176,7 +176,14 @@ def build_prompt(day: dt.date, days: list, cats: list, existing: list) -> tuple:
         if c["id"] == "flag":
             extra = f"\n  今天的國家：{cname}（ISO 代碼 {code}）\n  明天的國家：{ncname}（next_topic 填這個國家）"
         if c["id"] == "term":
-            extra = f"\n  目前節氣：{term['name']}（{term['start']} 起，下一個是 {term['next_date']} 的{term['next']}）\n  明天的節氣：{term_next['name']}"
+            # 一個節氣約 15 天，只在交節氣當天介紹，其他日子專心寫命理
+            def term_day(t, d):
+                if t["start"] == d.isoformat():
+                    return f"節氣日，介紹今天開始的「{t['name']}」"
+                return f"命理日，標題、副標、內文和預告都不要提節氣（包括{t['name']}）"
+            extra = f"\n  今天寫：{term_day(term, day)}\n  明天寫：{term_day(term_next, tomorrow).replace('今天開始', '明天開始')}（next_topic 照這個方向）"
+            if term["start"] != today:
+                extra += "\n  指定題目裡如果有節氣，忽略節氣，只寫命理的部分"
         if c["id"] == "iching":
             h, hn = oracle.hexagram(day), oracle.hexagram(tomorrow)
             extra = f"\n  今天的卦：第{h['no']}卦 {h['full']}（上{h['upper']}下{h['lower']}）\n  明天的卦：第{hn['no']}卦 {hn['full']}（next_topic 填這卦）"
