@@ -3,6 +3,7 @@
   var app = document.getElementById('app');
   var FAV_KEY = 'dk-fav';
   var EXPAND_KEY = 'dk-expand';
+  var SET_KEY = 'dk-set';
   var BATCH = 10;
   var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
   var indexCache = null;
@@ -30,6 +31,19 @@
   }
   function favs() {
     try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; }
+  }
+  // 設定只存在這支裝置。hide：不看的分類；order：daily / fixed / pin；pin：置頂分類（依點選順序）
+  function settings() {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { /* 用預設值 */ }
+    return {
+      hide: Array.isArray(s.hide) ? s.hide : [], pin: Array.isArray(s.pin) ? s.pin : [],
+      order: s.order || 'daily', size: s.size || 'm', theme: s.theme || 'auto'
+    };
+  }
+  function saveSettings(s) {
+    try { localStorage.setItem(SET_KEY, JSON.stringify(s)); } catch (e) { toast('這個瀏覽器無法儲存設定'); }
+    window.dkApply();
   }
   function toggleFav(id) {
     var f = favs(), i = f.indexOf(id);
@@ -135,6 +149,19 @@
     return a;
   }
 
+  function arranged(all, date, keep) {
+    var s = settings();
+    var list = s.order === 'fixed' ? all.slice() : shuffled(all, date);
+    if (s.order === 'pin') {
+      var rank = function (it) { var i = s.pin.indexOf(it.cat); return i < 0 ? s.pin.length : i; };
+      list = list.map(function (it, i) { return [it, i]; })
+        .sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; })
+        .map(function (x) { return x[0]; });
+    }
+    // 從回顧或預告點進來的那張，就算分類已關閉也要看得到
+    return list.filter(function (it) { return s.hide.indexOf(it.cat) < 0 || it.cat === keep; });
+  }
+
   // 直接跳到某張卡片。上方圖片晚一步載入會把版面往下推，
   // 所以在使用者自己開始捲動之前，每載入一張圖就重新對準一次
   var stopPin = null;
@@ -169,7 +196,8 @@
       var newer = pos > 0 ? idx[pos - 1].date : null;
       var older = pos >= 0 && pos < idx.length - 1 ? idx[pos + 1].date : null;
       var st = d.solar_term;
-      var items = shuffled(d.items, date);
+      var items = arranged(d.items, date, sessionStorage.getItem('dk-jump'));
+      var hidden = d.items.length - items.length;
       var toc = items.map(function (it) {
         return '<a href="#/day/' + date + '" data-jump="' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>';
       }).join('');
@@ -179,7 +207,9 @@
         '<div class="pager">' + (older ? '<a href="#/day/' + older + '">‹ 前一天</a>' : '<span></span>') +
         (newer ? '<a href="#/day/' + newer + '">後一天 ›</a>' : '<span></span>') + '</div></section>' +
         '<nav class="toc">' + toc + '</nav>' +
-        items.map(function (it) { return card(it, date); }).join('');
+        (items.length ? '' : '<p class="empty">所有分類都關閉了。</p>') +
+        items.map(function (it) { return card(it, date); }).join('') +
+        (hidden ? '<p class="hid">有 ' + hidden + ' 個分類沒有顯示・<a href="#/settings">調整設定</a></p>' : '');
       window.scrollTo({ top: 0, behavior: 'instant' });
     });
   }
@@ -318,6 +348,60 @@
     });
   }
 
+  function seg(key, now, opts) {
+    return '<div class="seg" role="group">' + opts.map(function (o) {
+      return '<button type="button" data-set="' + key + '" data-val="' + o[0] + '" aria-pressed="' + (now === o[0]) + '">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function settingsView(keepScroll) {
+    setNav('settings');
+    var s = settings(), names = catNames(), y = window.scrollY;
+    var cats = Object.keys(names);
+    app.innerHTML = '<section class="hero small"><h1>設定</h1><p class="term">只存在這台裝置，改了馬上生效</p></section>' +
+      '<section class="set"><h2>字體大小</h2>' + seg('size', s.size, [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']]) + '</section>' +
+      '<section class="set"><h2>深淺色</h2>' + seg('theme', s.theme, [['auto', '跟隨手機'], ['light', '淺色'], ['dark', '深色']]) + '</section>' +
+      '<section class="set"><h2>卡片順序</h2>' + seg('order', s.order, [['daily', '每天洗牌'], ['fixed', '固定順序'], ['pin', '置頂優先']]) +
+      '<p style="margin:10px 0 0">' + { daily: '每天的順序不同，同一天不會變。', fixed: '每天都照下面的分類順序。', pin: '在下面按「置頂」，照你按的順序排在最前面，其他的每天洗牌。' }[s.order] + '</p></section>' +
+      '<section class="set"><h2>要看的分類</h2><p>關閉後每天的頁面不會顯示，回顧裡還是找得到。</p>' +
+      '<div class="links"><button type="button" data-set="hide" data-val="none">全部打開</button><button type="button" data-set="hide" data-val="all">全部關閉</button></div>' +
+      cats.map(function (c) {
+        var off = s.hide.indexOf(c) >= 0, n = s.pin.indexOf(c);
+        return '<div class="crow' + (off ? ' off' : '') + '"><span>' + esc(names[c]) + '</span>' +
+          (s.order === 'pin' && !off ? '<button type="button" class="pin" data-set="pin" data-val="' + c + '" aria-pressed="' + (n >= 0) + '">' + (n >= 0 ? '第 ' + (n + 1) : '置頂') + '</button>' : '') +
+          '<label class="switch"><input type="checkbox" role="switch" data-cat="' + c + '" aria-label="' + esc(names[c]) + '"' + (off ? '' : ' checked') + '><i></i></label></div>';
+      }).join('') + '</section>';
+    window.scrollTo({ top: keepScroll === true ? y : 0, behavior: 'instant' });
+    return Promise.resolve();
+  }
+
+  function flip(list, x) {
+    var i = list.indexOf(x);
+    if (i < 0) list.push(x); else list.splice(i, 1);
+  }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-set]');
+    if (!b) return;
+    var key = b.getAttribute('data-set'), val = b.getAttribute('data-val'), s = settings();
+    if (key === 'hide') { s.hide = val === 'all' ? Object.keys(catNames()) : []; if (val === 'all') s.pin = []; }
+    else if (key === 'pin') flip(s.pin, val);
+    else s[key] = val;
+    saveSettings(s);
+    settingsView(true);
+    var again = app.querySelector('[data-set="' + key + '"][data-val="' + val + '"]');
+    if (again) again.focus({ preventScroll: true });
+  });
+  app.addEventListener('change', function (e) {
+    var c = e.target.getAttribute('data-cat');
+    if (!c) return;
+    var s = settings();
+    flip(s.hide, c);
+    if (s.hide.indexOf(c) >= 0) s.pin = s.pin.filter(function (x) { return x !== c; });
+    saveSettings(s);
+    settingsView(true);
+    app.querySelector('[data-cat="' + c + '"]').focus({ preventScroll: true });
+  });
+
   function route() {
     var h = location.hash.replace(/^#/, '') || '/';
     var qs = '';
@@ -333,6 +417,7 @@
     else if ((m = h.match(/^\/cat\/(\w+)$/))) p = archiveView(q, m[1]);
     else if (h === '/archive') p = archiveView(q, '');
     else if (h === '/fav') p = favView();
+    else if (h === '/settings') p = settingsView();
     else p = todayView();
     p.catch(function () { app.innerHTML = '<p class="empty">找不到這天的內容。</p>'; });
   }
