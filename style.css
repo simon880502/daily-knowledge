@@ -102,3 +102,29 @@ a.next:hover{background:var(--soft)}
 .hid{text-align:center;color:var(--mute);font-size:calc(14px*var(--z,1))}
 @media(max-width:420px){.top nav{gap:0}.top nav a{padding:5px 9px}}
 .cat{white-space:nowrap}.sub{line-height:1.4}
+.song{display:flex;gap:16px;align-items:center;margin:16px 0 6px;padding:14px;background:var(--soft);border-radius:12px}
+.song-art{width:112px;height:112px;flex:none;border-radius:8px;object-fit:cover;box-shadow:var(--shadow)}
+.song-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.song-info b{font:700 19px/1.35 var(--serif)}
+.song-info span{color:var(--mute);font-size:14px;line-height:1.4}
+.song-info .song-album{font-size:12px}
+.song-info audio{width:100%;max-width:240px;height:32px;margin-top:6px}
+.apple{margin-top:6px;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+@media (max-width:420px){.song{flex-direction:column;align-items:flex-start}.song-art{width:100%;height:auto;aspect-ratio:1}}
+.suggest{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.suggest h2{margin:0 0 4px;font-size:15px;color:var(--mute)}
+.suggest .chips{padding:4px 0}
+.suggest .chip{font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.suggest .chip.on{color:var(--paper)}
+.suggest .hint{margin:4px 0 10px;font-size:12px;color:var(--mute)}
+#stext{width:100%;padding:12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);resize:vertical}
+.srow{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 2px 12px}
+.send{width:100%;padding:12px;font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer}
+.send:disabled{opacity:.5}
+.slist{list-style:none;margin:0;padding:0}
+.slist li{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+.sq{flex:none;width:22px;color:var(--mute);font-size:13px;padding-top:2px}
+.sc{display:inline-block;margin-right:8px;padding:0 8px;border-radius:99px;background:var(--soft);font-size:12px;color:var(--accent)}
+.sdone{display:block;font-size:13px;color:var(--accent);text-decoration:none;margin-top:2px}
+.empty.small{padding:14px 0;font-size:14px}
+.fromsg{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--accent)}

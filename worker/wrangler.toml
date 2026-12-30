@@ -1,0 +1,9 @@
+name = "daily-knowledge-suggest"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daily-knowledge-suggest"
+database_id = "dcd698b7-91d4-416c-b60b-4bd2f2810204"

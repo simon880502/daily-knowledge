@@ -68,6 +68,7 @@ jobs:
         if: steps.plan.outputs.gen == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUGGEST_TOKEN: ${{ secrets.SUGGEST_TOKEN }}
           KNOW_FILL: ${{ inputs.fill && '1' || '' }}
           DATES: ${{ inputs.fill && inputs.dates || '' }}
         run: |

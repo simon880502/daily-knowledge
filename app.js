@@ -110,6 +110,14 @@
     }
     var pic = it.image ? '<figure class="pic' + (it.tarot ? ' tarot' : '') + '"><img src="' + esc(it.image) + '" alt="' + esc(it.title) + '" loading="lazy" onerror="this.parentNode.remove()">' +
       (it.image_credit ? '<figcaption><a href="' + esc(it.image_credit) + '" target="_blank" rel="noopener">圖片：Wikimedia Commons</a></figcaption>' : '') + '</figure>' : '';
+    var song = '';
+    if (it.song) {
+      var sg = it.song;
+      song = '<div class="song">' + (sg.artwork ? '<img class="song-art" src="' + esc(sg.artwork) + '" alt="' + esc(sg.title) + ' 封面" loading="lazy" onerror="this.remove()">' : '') +
+        '<div class="song-info"><b>' + esc(sg.title) + '</b><span>' + esc(sg.artist) + '</span>' + (sg.album ? '<span class="song-album">' + esc(sg.album) + '</span>' : '') +
+        (sg.preview ? '<audio controls preload="none" src="' + esc(sg.preview) + '"></audio>' : '') +
+        '<a class="apple" href="' + esc(sg.apple) + '" target="_blank" rel="noopener">在 Apple Music 聆聽 ↗</a></div></div>';
+    }
     var nextHtml = '';
     if (it.next_hint) {
       var nd = new Date(date + 'T00:00:00'); nd.setDate(nd.getDate() + 1);
@@ -121,10 +129,10 @@
     var wiki = it.wiki ? '<a class="wiki" href="' + esc(it.wiki) + '" target="_blank" rel="noopener">維基百科 ↗</a>' : '';
     return '<article class="card c-' + esc(it.cat) + '"' + (noId ? '' : ' id="' + esc(it.cat) + '"') + '>' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
-      '<span class="sub">' + esc(it.sub) + '</span>' +
+      '<span class="sub">' + esc(it.sub) + '</span>' + (it.from_suggestion ? '<span class="fromsg">讀者建議</span>' : '') +
       '<button class="share" data-share="' + esc(date + '/' + it.cat) + '" data-title="' + esc(it.title) + '" data-take="' + esc(it.takeaway) + '" aria-label="分享這張卡片">' + SHARE_ICON + '</button>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
-      flag + hex + pic +
+      flag + hex + pic + song +
       '<h2>' + esc(it.title) + '</h2>' +
       (it.subtitle ? '<p class="subtitle">' + esc(it.subtitle) + '</p>' : '') +
       '<p class="take">' + esc(it.takeaway) + '</p>' +
@@ -354,6 +362,61 @@
     }).join('') + '</div>';
   }
 
+  var SUGGEST_API = 'https://daily-knowledge-suggest.daytrade-lab-cron.workers.dev';
+  var suggestCat = 'any';
+
+  function shortDate(d) { return d ? d.slice(5).replace('-', '/') : ''; }
+
+  function suggestView() {
+    setNav('suggest');
+    var names = catNames();
+    return Promise.all([loadIndex(), fetch(SUGGEST_API + '/suggestions', { cache: 'no-store' }).then(function (r) { return r.json(); })]).then(function (res) {
+      var idx = res[0], j = res[1];
+      var have = {};
+      idx.forEach(function (d) { have[d.date] = true; });
+      var chips = j.cats.map(function (c) {
+        var label = c === 'any' ? '✨ 不限' : (names[c] || c);
+        return '<button type="button" class="chip' + (c === suggestCat ? ' on' : '') + '" data-scat="' + esc(c) + '">' + esc(label) + '</button>';
+      }).join('');
+      var left = Math.max(0, j.limit - j.today);
+      var pend = j.pending.map(function (x, i) {
+        return '<li><span class="sq">' + (i + 1) + '</span><div><span class="sc">' + esc(x.cat === 'any' ? '不限' : (names[x.cat] || x.cat)) + '</span>' + esc(x.text) + '</div></li>';
+      }).join('');
+      var done = j.adopted.map(function (x) {
+        var label = (names[x.used_cat] || x.used_cat) + '・' + shortDate(x.used_date);
+        var link = have[x.used_date] ? '<a class="sdone" href="#/card/' + esc(x.used_date) + '/' + esc(x.used_cat) + '">' + esc(label) + ' ›</a>'
+          : '<span class="sdone">' + esc(label) + ' 登場</span>';
+        return '<li><div>' + esc(x.text) + link + '</div></li>';
+      }).join('');
+      app.innerHTML = '<section class="hero small"><h1>建議主題</h1><p class="term">想知道什麼？寫下來，AI 每天最多挑 2 則，排進隔天的卡片。</p></section>' +
+        '<form class="suggest" id="sform"><h2>分類</h2><div class="chips">' + chips + '</div>' +
+        '<p class="hint">世界國家、易經、塔羅是固定輪替，不開放建議。</p>' +
+        '<textarea id="stext" maxlength="100" rows="3" placeholder="例如：為什麼貓咪喜歡鑽紙箱？"></textarea>' +
+        '<div class="srow"><span id="scount">0 / 100</span><span>今天還能收 ' + left + ' 則</span></div>' +
+        '<button class="send" type="submit"' + (left ? '' : ' disabled') + '>送出建議</button></form>' +
+        '<h3 class="month">待採用（' + j.pending.length + '）</h3>' + (pend ? '<ol class="slist">' + pend + '</ol>' : '<p class="empty small">目前沒有待採用的建議</p>') +
+        '<h3 class="month">已採用（' + j.adopted.length + '）</h3>' + (done ? '<ul class="slist">' + done + '</ul>' : '<p class="empty small">還沒有採用過的建議</p>');
+      var ta = document.getElementById('stext');
+      ta.addEventListener('input', function () { document.getElementById('scount').textContent = [...ta.value].length + ' / 100'; });
+      document.getElementById('sform').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = ta.value.trim();
+        if (!text) { toast('先寫下想知道的主題'); return; }
+        var btn = e.target.querySelector('.send');
+        btn.disabled = true;
+        fetch(SUGGEST_API + '/suggestions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cat: suggestCat, text: text }) })
+          .then(function (r) { return r.json().then(function (b) { return [r.ok, b]; }); })
+          .then(function (x) {
+            if (!x[0]) { toast(x[1].error || '送出失敗'); btn.disabled = false; return; }
+            toast('收到了，會排進之後的卡片');
+            suggestView();
+          }, function () { toast('連不上，稍後再試'); btn.disabled = false; });
+      });
+    }, function () {
+      app.innerHTML = '<section class="hero small"><h1>建議主題</h1></section><p class="empty">建議服務暫時連不上，稍後再試。</p>';
+    });
+  }
+
   function settingsView(keepScroll) {
     setNav('settings');
     var s = settings(), names = catNames(), y = window.scrollY;
@@ -418,11 +481,18 @@
     else if (h === '/archive') p = archiveView(q, '');
     else if (h === '/fav') p = favView();
     else if (h === '/settings') p = settingsView();
+    else if (h === '/suggest') p = suggestView();
     else p = todayView();
     p.catch(function () { app.innerHTML = '<p class="empty">找不到這天的內容。</p>'; });
   }
 
   app.addEventListener('click', function (e) {
+    var sc = e.target.closest('[data-scat]');
+    if (sc) {
+      suggestCat = sc.getAttribute('data-scat');
+      document.querySelectorAll('[data-scat]').forEach(function (b) { b.classList.toggle('on', b === sc); });
+      return;
+    }
     var share = e.target.closest('[data-share]');
     if (share) { shareCard(share); return; }
     var star = e.target.closest('[data-fav]');
