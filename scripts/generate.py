@@ -306,6 +306,38 @@ def validate(result: dict, cats: list) -> None:
             raise ValueError(f"item too short: {it['cat']}")
 
 
+def ensure_song(result: dict, day: dt.date, days: list, existing: list) -> None:
+    """Apple Music 台灣區找不到的歌就請 Claude 換一首，最多換兩次。"""
+    import music
+    idx = next((i for i, it in enumerate(result["items"]) if it["cat"] == "song"), None)
+    if idx is None:
+        return
+    song_cat = next(c for c in CATEGORIES if c["id"] == "song")
+    missing = []
+    for attempt in range(3):
+        it = result["items"][idx]
+        try:
+            if music.find_song(it.get("song_title", ""), it.get("song_artist", "")):
+                return
+        except Exception as e:  # noqa: BLE001  查不到網路就算了，保留原本的歌
+            print(f"apple music check failed: {e}", file=sys.stderr)
+            return
+        missing.append(f"{it.get('song_title')}（{it.get('song_artist')}）")
+        if attempt == 2:
+            return
+        print(f"  song not on Apple Music: {missing[-1]}, asking for another", file=sys.stderr)
+        others = existing + [x for x in result["items"] if x["cat"] != "song"]
+        prompt, _ = build_prompt(day, days, [song_cat], others, [])
+        prompt = ("這些歌在 Apple Music 台灣區找不到，請換一首同類型、確定在 Apple Music 上架的經典歌：" + "、".join(missing) + "\n\n" + prompt)
+        try:
+            alt = call_claude(prompt)
+            validate(alt, [song_cat])
+        except Exception as e:  # noqa: BLE001
+            print(f"song retry failed: {e}", file=sys.stderr)
+            return
+        result["items"][idx] = alt["items"][0]
+
+
 def main() -> None:
     day = dt.date.fromisoformat(os.environ["KNOW_DATE"]) if os.environ.get("KNOW_DATE") else dt.datetime.now(TPE).date()
     today = day.isoformat()
@@ -339,6 +371,8 @@ def main() -> None:
             if sugs:  # 第二次不帶讀者建議，避免一則建議卡住整天的內容
                 sugs = []
                 prompt, meta = build_prompt(day, days, cats, existing, [])
+
+    ensure_song(result, day, days, existing)
 
     # 哪些分類的明日題目採用了讀者建議
     valid = {str(sg["id"]): sg for sg in sugs}
