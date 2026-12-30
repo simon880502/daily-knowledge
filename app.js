@@ -422,6 +422,7 @@
     var s = settings(), names = catNames(), y = window.scrollY;
     var cats = Object.keys(names);
     app.innerHTML = '<section class="hero small"><h1>設定</h1><p class="term">只存在這台裝置，改了馬上生效</p></section>' +
+      '<section class="set" id="pushset"><h2>通知</h2><p id="pushmsg">檢查中…</p><div class="links" id="pushbtns"></div></section>' +
       '<section class="set"><h2>字體大小</h2>' + seg('size', s.size, [['s', '小'], ['m', '中'], ['l', '大'], ['xl', '特大']]) + '</section>' +
       '<section class="set"><h2>深淺色</h2>' + seg('theme', s.theme, [['auto', '跟隨手機'], ['light', '淺色'], ['dark', '深色']]) + '</section>' +
       '<section class="set"><h2>卡片順序</h2>' + seg('order', s.order, [['daily', '每天洗牌'], ['fixed', '固定順序'], ['pin', '置頂優先']]) +
@@ -435,7 +436,68 @@
           '<label class="switch"><input type="checkbox" role="switch" data-cat="' + c + '" aria-label="' + esc(names[c]) + '"' + (off ? '' : ' checked') + '><i></i></label></div>';
       }).join('') + '</section>';
     window.scrollTo({ top: keepScroll === true ? y : 0, behavior: 'instant' });
+    initPush();
     return Promise.resolve();
+  }
+
+  var VAPID_PUBLIC = 'BC6rE3HQn1nGWqwIZh7WJSfrcYPPYbI7dRTXl2lELFo-yzcZPs9QdFkbHmSExpRT_FrIi4wZ5RkUmKXNNprkTnU';
+
+  function b64urlToBytes(s) {
+    var b = atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+    return out;
+  }
+
+  function initPush() {
+    var msg = document.getElementById('pushmsg'), box = document.getElementById('pushbtns');
+    if (!msg) return;
+    function show(text, buttons) {
+      msg.textContent = text;
+      box.innerHTML = '';
+      (buttons || []).forEach(function (b) {
+        var el = document.createElement('button');
+        el.type = 'button'; el.textContent = b[0]; el.onclick = b[1];
+        box.appendChild(el);
+      });
+    }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      show(ios && !standalone ? 'iPhone 要先在 Safari 按「分享」→「加入主畫面」，從主畫面打開「每日常識」後，再回到這裡開啟通知。' : '這個瀏覽器不支援推播通知。');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      show('通知被關掉了。到手機的「設定 → 通知 → 每日常識」重新允許，再回來這裡。');
+      return;
+    }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) {
+          show('已開啟：每天早上 6 點推一則當天精選。', [['關閉通知', function () { disable(reg, sub); }]]);
+        } else {
+          show('開啟後，每天早上 6 點會推一則當天精選，點了直接打開。', [['開啟通知', function () { enable(reg); }]]);
+        }
+      });
+    });
+    function enable(reg) {
+      msg.textContent = '設定中…';
+      Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { initPush(); return; }
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(VAPID_PUBLIC) }).then(function (sub) {
+          return fetch(SUGGEST_API + '/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); })
+            .then(function () {
+              reg.showNotification('通知開好了', { body: '明天早上 6 點見。', icon: 'icons/icon-192.png', tag: 'hello' });
+              initPush();
+            });
+        });
+      }).catch(function () { show('開啟失敗，稍後再試一次。', [['再試一次', function () { enable(reg); }]]); });
+    }
+    function disable(reg, sub) {
+      fetch(SUGGEST_API + '/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
+        .catch(function () {}).then(function () { return sub.unsubscribe(); }).then(initPush);
+    }
   }
 
   function flip(list, x) {

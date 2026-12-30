@@ -14,6 +14,10 @@ on:
     - cron: "47 14 * * *"
   workflow_dispatch:
     inputs:
+      pushtest:
+        description: "只送一則測試推播給已訂閱的裝置"
+        type: boolean
+        default: false
       replan:
         description: "把讀者建議排進隔天（晚上的工作）"
         type: boolean
@@ -60,7 +64,9 @@ jobs:
         run: |
           today=$(TZ=Asia/Taipei date +%F)
           gen=false; deploy=true; replan=false
-          if [ "${{ inputs.replan }}" = "true" ] || [ "${{ github.event.schedule }}" = "7 14 * * *" ] || [ "${{ github.event.schedule }}" = "47 14 * * *" ]; then
+          if [ "${{ inputs.pushtest }}" = "true" ]; then
+            deploy=false
+          elif [ "${{ inputs.replan }}" = "true" ] || [ "${{ github.event.schedule }}" = "7 14 * * *" ] || [ "${{ github.event.schedule }}" = "47 14 * * *" ]; then
             replan=true; deploy=false
           elif [ "${{ github.event_name }}" != "push" ]; then
             if [ "${{ inputs.force }}" = "true" ] || [ "${{ inputs.fill }}" = "true" ]; then gen=true
@@ -125,7 +131,15 @@ jobs:
 
       - name: Notify
         if: steps.plan.outputs.gen == 'true' && !inputs.fill
+        env:
+          SUGGEST_TOKEN: ${{ secrets.SUGGEST_TOKEN }}
         run: python scripts/notify.py
+
+      - name: Push test
+        if: inputs.pushtest
+        env:
+          SUGGEST_TOKEN: ${{ secrets.SUGGEST_TOKEN }}
+        run: python3 scripts/notify.py pushtest
 
       - name: Notify failure
         if: failure() && steps.plan.outputs.gen == 'true'
