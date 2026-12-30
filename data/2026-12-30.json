@@ -392,6 +392,41 @@
    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/RWS_Tarot_15_Devil.jpg?width=500",
    "image_credit": "https://commons.wikimedia.org/wiki/File:RWS_Tarot_15_Devil.jpg",
    "wiki": "https://en.wikipedia.org/wiki/The_Devil_(tarot_card)"
+  },
+  {
+   "cat": "song",
+   "cat_name": "每日一曲",
+   "emoji": "🎵",
+   "sub": "華語經典",
+   "next_sub": "西洋經典",
+   "title": "一首讓人想起遠方與自由的民歌，三十多年後聽仍然清亮",
+   "subtitle": "橄欖樹 — 齊豫（1979）",
+   "body": "〈橄欖樹〉的詞出自作家三毛，曲由李泰祥譜寫，是1979年前後台灣民歌年代的代表作之一，後來也被收進齊豫的同名專輯。那個年代的台灣流行樂正從翻唱西洋歌與老歌，轉向「唱自己的歌」，這首歌的詞意帶著流浪、尋找與嚮往，在當時引起許多年輕人共鳴。\n\n音樂上最值得注意的，是李泰祥的旋律線條。他受過正統音樂訓練，寫的旋律不像一般民歌那樣只繞著簡單和弦，而是起伏大、氣息長，像一段慢慢展開的長路。齊豫的嗓音清亮、帶一點空靈，音域開闊，不刻意炫技，卻把那種若有似無的悵然唱得很乾淨。編曲偏簡約，以吉他與弦樂鋪底，留下足夠的空間讓聲音呼吸。\n\n適合什麼時候聽？年底回顧一年、對下一步有點茫然的時候，很適合；搭長途火車或飛機、看著窗外風景流動時，也很對味。不必急著聽懂每個意象，讓旋律陪你走一段就好。",
+   "takeaway": "好的旅行歌不是描寫風景，而是唱出想去遠方的那份心情。",
+   "keywords": [
+    "橄欖樹",
+    "齊豫",
+    "李泰祥",
+    "三毛",
+    "民歌"
+   ],
+   "wiki_title": "橄欖樹 (歌曲)",
+   "wiki_title_en": "Qi Yu",
+   "image_query": "",
+   "next_topic": "西洋經典：Fleetwood Mac〈Landslide〉（1975），Stevie Nicks 在人生轉折點寫下的民謠",
+   "next_hint": "一首在人生轉折點寫下的民謠，為什麼能唱了半世紀？",
+   "song_title": "橄欖樹",
+   "song_artist": "齊豫",
+   "song": {
+    "title": "橄欖樹",
+    "artist": "齊豫",
+    "album": "橄欖樹",
+    "year": "1979",
+    "apple": "https://music.apple.com/tw/album/%E6%A9%84%E6%AC%96%E6%A8%B9/1894989610?i=6762739786",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/66/4c/44/664c444c-21ee-510d-c0aa-5662457a6937/4710149722904_cover.jpg/600x600bb.jpg",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/0c/ad/900cad32-3fce-0830-a49d-820aed67e142/mzaf_14579853901234877993.plus.aac.p.m4a"
+   },
+   "wiki": "https://en.wikipedia.org/wiki/Qi_Yu"
   }
  ]
 }
