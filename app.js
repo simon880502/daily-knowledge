@@ -475,6 +475,10 @@
       return reg.pushManager.getSubscription().then(function (sub) {
         if (sub) {
           show('已開啟：每天早上 6 點推一則當天精選。', [['關閉通知', function () { disable(reg, sub); }]]);
+          // 每次都向伺服器補登記一次，避免手機有訂閱、伺服器卻沒有
+          register(sub).catch(function (e) {
+            show('手機已開啟，但伺服器登記失敗（' + e.message + '）。', [['重新登記', function () { initPush(); }], ['關閉通知', function () { disable(reg, sub); }]]);
+          });
         } else {
           show('開啟後，每天早上 6 點會推一則當天精選，點了直接打開。', [['開啟通知', function () { enable(reg); }]]);
         }
@@ -485,14 +489,19 @@
       Notification.requestPermission().then(function (perm) {
         if (perm !== 'granted') { initPush(); return; }
         return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(VAPID_PUBLIC) }).then(function (sub) {
-          return fetch(SUGGEST_API + '/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) })
-            .then(function (r) { if (!r.ok) throw new Error(r.status); })
-            .then(function () {
+          return register(sub).then(function () {
               reg.showNotification('通知開好了', { body: '明天早上 6 點見。', icon: 'icons/icon-192.png', tag: 'hello' });
               initPush();
             });
         });
-      }).catch(function () { show('開啟失敗，稍後再試一次。', [['再試一次', function () { enable(reg); }]]); });
+      }).catch(function (e) { show('開啟失敗（' + (e && e.message || e) + '），稍後再試一次。', [['再試一次', function () { enable(reg); }]]); });
+    }
+    function register(sub) {
+      return fetch(SUGGEST_API + '/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) })
+        .then(function (r) {
+          if (r.ok) return;
+          return r.json().catch(function () { return {}; }).then(function (b) { throw new Error((b.error || 'HTTP') + ' ' + r.status); });
+        });
     }
     function disable(reg, sub) {
       fetch(SUGGEST_API + '/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
