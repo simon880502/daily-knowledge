@@ -129,7 +129,7 @@
     var wiki = it.wiki ? '<a class="wiki" href="' + esc(it.wiki) + '" target="_blank" rel="noopener">維基百科 ↗</a>' : '';
     return '<article class="card c-' + esc(it.cat) + '"' + (noId ? '' : ' id="' + esc(it.cat) + '"') + '>' +
       '<div class="meta"><a class="cat" href="#/cat/' + esc(it.cat) + '">' + esc(it.emoji) + ' ' + esc(it.cat_name) + '</a>' +
-      '<span class="sub">' + esc(it.sub) + '</span>' + (it.from_suggestion ? '<span class="fromsg">讀者建議</span>' : '') +
+      '<span class="sub">' + esc(it.sub) + '</span>' +
       '<button class="share" data-share="' + esc(date + '/' + it.cat) + '" data-title="' + esc(it.title) + '" data-take="' + esc(it.takeaway) + '" aria-label="分享這張卡片">' + SHARE_ICON + '</button>' +
       '<button class="star' + (on ? ' on' : '') + '" data-fav="' + esc(id) + '" aria-label="收藏">' + (on ? '★' : '☆') + '</button></div>' +
       flag + hex + pic + song +

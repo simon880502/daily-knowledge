@@ -167,7 +167,8 @@ def fetch_suggestions(cats: list) -> list:
     """取最早送出的待採用建議，最多 2 則、分類不重複。"""
     import urllib.request
     try:
-        with urllib.request.urlopen(f"{SUGGEST_API}/suggestions", timeout=20) as r:
+        req = urllib.request.Request(f"{SUGGEST_API}/suggestions", headers={"User-Agent": "daily-knowledge/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
             pending = json.load(r)["pending"]
     except Exception as e:  # noqa: BLE001
         print(f"fetch suggestions failed: {e}", file=sys.stderr)
@@ -190,7 +191,8 @@ def report_adopted(items: list) -> None:
     if not items or not token:
         return
     req = urllib.request.Request(f"{SUGGEST_API}/adopt", data=json.dumps({"items": items}).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}",
+                                          "User-Agent": "daily-knowledge/1.0"})
     try:
         urllib.request.urlopen(req, timeout=20).read()
         print(f"adopted suggestions: {items}")
@@ -353,7 +355,8 @@ def main() -> None:
         return
     # 補分類或隔天已經有內容時不排建議，避免預告對不上
     tomorrow = (day + dt.timedelta(days=1)).isoformat()
-    sugs = [] if old or (DATA / f"{tomorrow}.json").exists() else fetch_suggestions(cats)
+    # 讀者建議改由每晚 22:00 的 replan.py 排進隔天；早上只照前一天定好的 next_topic 寫
+    sugs = [] if old or (DATA / f"{tomorrow}.json").exists() or not os.environ.get("KNOW_MORNING_SUGGEST") else fetch_suggestions(cats)
     prompt, meta = build_prompt(day, days, cats, existing, sugs)
     if os.environ.get("KNOW_DRY_RUN"):
         print(prompt)
