@@ -202,11 +202,12 @@
    "wiki_title": "無知之幕",
    "wiki_title_en": "Veil of ignorance",
    "image_query": "John Rawls",
-   "next_topic": "心理學效應：旁觀者效應（Bystander effect）與 1964 年相關事件的後續研究",
-   "next_hint": "人越多，為什麼越沒有人伸出援手？",
+   "next_topic": "周哈里窗（Johari Window）：1955 年由 Joseph Luft 與 Harrington Ingham 提出的自我認識模型，包含開放、盲目、隱藏、未知四個區域",
+   "next_hint": "有些你的樣子，別人看得到，你自己卻不知道",
    "wiki": "https://en.wikipedia.org/wiki/Original_position",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/John_Rawls_%281971_photo_portrait%29.jpg/960px-John_Rawls_%281971_photo_portrait%29.jpg",
-   "image_credit": "https://en.wikipedia.org/wiki/File:John_Rawls_%281971_photo_portrait%29.jpg"
+   "image_credit": "https://en.wikipedia.org/wiki/File:John_Rawls_%281971_photo_portrait%29.jpg",
+   "next_suggestion": 3
   },
   {
    "cat": "science",
@@ -227,11 +228,12 @@
    "wiki_title": "胃酸",
    "wiki_title_en": "Gastric acid",
    "image_query": "Stomach",
-   "next_topic": "生活小科學：微波爐為什麼會加熱不均勻，轉盤的作用是什麼",
-   "next_hint": "微波爐的飯為什麼邊邊燙、中間冷？",
+   "next_topic": "時光機：相對論下的時間膨脹與時間旅行在物理學上是否可能（含蟲洞、封閉類時曲線的理論討論）",
+   "next_hint": "回到過去真的辦得到嗎？物理學家怎麼說",
    "wiki": "https://zh.wikipedia.org/zh-tw/%E8%83%83%E9%85%B8",
    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Control-of-stomach-acid-sec.png/960px-Control-of-stomach-acid-sec.png",
-   "image_credit": "https://zh.wikipedia.org/wiki/File:Control-of-stomach-acid-sec.png"
+   "image_credit": "https://zh.wikipedia.org/wiki/File:Control-of-stomach-acid-sec.png",
+   "next_suggestion": 2
   },
   {
    "cat": "food",
